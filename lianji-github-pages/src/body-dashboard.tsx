@@ -45,32 +45,37 @@ export function BodyValues({ data }: { data: BodyData }) {
 export function BodyTrend({ records, metric }: { records: FitnessRecord[]; metric: BodyMetric }) {
   const data = bodySeries(records, metric.key);
   const first = data[0], last = data.at(-1);
-  const width = 360, height = 205, left = 46, right = 16, top = 18, bottom = 34;
   const values = data.map(p => p.value);
+  // Reserve space for every exact value, including measurements on the same day.
+  const gap = Math.max(76, ...values.map(value => String(value).length * 8 + 24));
+  const height = 230, top = 34, bottom = 50;
+  const left = Math.max(46, gap / 2 + 8), right = Math.max(38, gap / 2 + 8);
+  const width = Math.max(300, left + right + Math.max(0, data.length - 1) * gap);
   const padding = Math.max(.5, (Math.max(...values) - Math.min(...values)) * .15);
   const min = data.length ? Math.max(0, Math.min(...values) - padding) : 0;
   const max = data.length ? Math.max(...values) + padding : 1;
-  const times = data.map(p => new Date(`${p.record.date}T${p.record.data.measuredTime || '12:00'}:00`).getTime());
-  const firstTime = data.length ? Math.min(...times) : 0;
-  const span = data.length ? Math.max(...times) - firstTime : 0;
   const points = data.map((p, i) => ({ ...p,
-    x: span ? left + (times[i] - firstTime) / span * (width - left - right) : (width + left - right) / 2,
+    x: data.length > 1 ? left + i * (width - left - right) / (data.length - 1) : (width + left - right) / 2,
     y: top + (max - p.value) / (max - min) * (height - top - bottom),
   }));
   return <section className="panel body-trend" aria-label={`${metric.label}变化`}>
     <div className="section-heading"><h3>{metric.label}变化</h3><span className="muted">{metric.unit}</span></div>
     {first && last ? <>
       <p className="body-trend-change">{bodyChange(data, metric)}</p>
-      <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`${metric.label}趋势：${first.record.date} ${first.value} ${metric.unit} 至 ${last.record.date} ${last.value} ${metric.unit}，共 ${data.length} 次测量`}>
+      <div className="body-chart-scroll" tabIndex={0} role="group" aria-label={`${metric.label}曲线，可左右滚动查看每次测量数值`}><svg viewBox={`0 0 ${width} ${height}`} style={{minWidth: width, height}} role="img" aria-label={`${metric.label}趋势：${first.record.date} ${first.value} ${metric.unit} 至 ${last.record.date} ${last.value} ${metric.unit}，共 ${data.length} 次测量`}>
         {[0, .5, 1].map(f => <g key={f}>
           <line x1={left} y1={top + f * (height - top - bottom)} x2={width - right} y2={top + f * (height - top - bottom)} stroke="#e8edf4" strokeDasharray="4 5" />
           <text x={left - 9} y={top + f * (height - top - bottom) + 4} textAnchor="end" fill="#748095" fontSize="13">{number(max - f * (max - min), 1)}</text>
         </g>)}
         {points.length > 1 && <polyline points={points.map(p => `${p.x},${p.y}`).join(' ')} stroke="#2459e0" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" fill="none" />}
-        {points.map(p => <circle key={p.record.id} cx={p.x} cy={p.y} r="4" fill="#2459e0" stroke="white" strokeWidth="2"><title>{`${p.record.date} ${p.record.data.measuredTime || ''} · ${p.value} ${metric.unit}`}</title></circle>)}
-        <text x={left} y={height - 7} fill="#748095" fontSize="13">{first.record.date.slice(5).replace('-', '/')}</text>
-        {last.record.date !== first.record.date && <text x={width - right} y={height - 7} textAnchor="end" fill="#748095" fontSize="13">{last.record.date.slice(5).replace('-', '/')}</text>}
-      </svg>
+        {points.map(p => <g key={p.record.id}>
+          <circle cx={p.x} cy={p.y} r="4" fill="#2459e0" stroke="white" strokeWidth="2"><title>{`${p.record.date} ${p.record.data.measuredTime || ''} · ${p.value} ${metric.unit}`}</title></circle>
+          <text className="body-point-value" x={p.x} y={p.y - 13} textAnchor="middle" fill="#2459e0" fontSize="14" fontWeight="600" stroke="white" strokeWidth="4" paintOrder="stroke" strokeLinejoin="round">{String(p.value)}</text>
+          <text x={p.x} y={height - 25} textAnchor="middle" fill="#748095" fontSize="12">{p.record.date.replaceAll('-', '/')}</text>
+          {p.record.data.measuredTime && <text x={p.x} y={height - 8} textAnchor="middle" fill="#748095" fontSize="11">{p.record.data.measuredTime}</text>}
+        </g>)}
+      </svg></div>
+      <p className="body-chart-hint">按测量顺序排列，左右滑动查看数值与日期。</p>
       <p className="body-trend-caption">{data.length} 次测量 · {first.value} → {last.value} {metric.unit}</p>
     </> : <div className="body-trend-empty"><p>这段时间还没有{metric.label}记录</p><small>添加测量，或调整日期范围。</small></div>}
   </section>;
