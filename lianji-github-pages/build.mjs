@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
-const version = '2026.11.30-pages.1';
+const version = '2026.11.30-body.1';
 const read = (path, encoding) => readFile(root + path, encoding);
 
 // Models and the OCR runtime stay in the page; uploaded images never leave the browser.
