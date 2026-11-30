@@ -46,10 +46,10 @@ export function csv(records: FitnessRecord[]): string {
     if (/^[=+@\-\t\r]/.test(s)) s = `'${s}`;
     return `"${s.replaceAll('"', '""')}"`;
   };
-  const rows: unknown[][] = [['日期', '类型', '名称', '时长(分钟)', '距离(km)', '训练容量(kg)', '体重(kg)', '体脂率(%)', '腰围(cm)', '动作明细', '备注', '体脂肪(kg)', 'BMI', '骨骼肌(kg)', '身体水分(kg)', '基础代谢(kcal)', '腰臀比', '身体年龄(报告值)', '来源文件', '报告容量(kg)', '教练备注', '会员感受', '下节课预告']];
+  const rows: unknown[][] = [['日期', '类型', '名称', '时长(分钟)', '距离(km)', '训练容量(kg)', '体重(kg)', '体脂率(%)', '动作明细', '备注', '体脂肪(kg)', 'BMI', '骨骼肌(kg)', '身体水分(kg)', '基础代谢(kcal)', '腰臀比', '身体年龄(报告值)', '来源文件', '报告容量(kg)', '教练备注', '会员感受', '下节课预告']];
   for (const r of sortRecords(records)) {
-    if (r.kind === 'body') rows.push([r.date, '身体数据', '', '', '', '', r.data.weight, r.data.bodyFat, r.data.waist, '', r.data.note, r.data.fatMass, r.data.bmi, r.data.skeletalMuscle, r.data.waterKg, r.data.basalMetabolism, r.data.waistHipRatio, r.data.bodyAge, r.source?.fileName, '', '', '', '']);
-    else rows.push([r.date, r.kind === 'strength' ? '力量训练' : '有氧运动', r.data.title, r.data.duration, r.kind === 'cardio' ? r.data.distance : '', r.kind === 'strength' ? volume(r) : '', '', '', '', r.kind === 'strength' ? r.data.exercises.map(e => `${e.name}: ${e.sets.map(s => `${s.weight}kg×${s.reps}`).join(' / ')}${e.note ? `（动作备注：${e.note}）` : ''}`).join('; ') : '', r.data.note, '', '', '', '', '', '', '', r.source?.fileName, r.source?.reportedVolume, r.kind === 'strength' ? r.data.coachNote : '', r.kind === 'strength' ? r.data.memberFeeling : '', r.kind === 'strength' ? r.data.nextTraining : '']);
+    if (r.kind === 'body') rows.push([r.date, '身体数据', '', '', '', '', r.data.weight, r.data.bodyFat, '', r.data.note, r.data.fatMass, r.data.bmi, r.data.skeletalMuscle, r.data.waterKg, r.data.basalMetabolism, r.data.waistHipRatio, r.data.bodyAge, r.source?.fileName, '', '', '', '']);
+    else rows.push([r.date, r.kind === 'strength' ? '力量训练' : '有氧运动', r.data.title, r.data.duration, r.kind === 'cardio' ? r.data.distance : '', r.kind === 'strength' ? volume(r) : '', '', '', r.kind === 'strength' ? r.data.exercises.map(e => `${e.name}: ${e.sets.map(s => `${s.weight}kg×${s.reps}`).join(' / ')}${e.note ? `（动作备注：${e.note}）` : ''}`).join('; ') : '', r.data.note, '', '', '', '', '', '', '', r.source?.fileName, r.source?.reportedVolume, r.kind === 'strength' ? r.data.coachNote : '', r.kind === 'strength' ? r.data.memberFeeling : '', r.kind === 'strength' ? r.data.nextTraining : '']);
   }
   return '\uFEFF' + rows.map(row => row.map(escape).join(',')).join('\r\n');
 }
@@ -63,7 +63,7 @@ export function sampleRecords(today = localDate()): FitnessRecord[] {
   }
   for (let i = 0; i < 9; i++) {
     const date = shiftDate(today, -i * 3);
-    result.push({id: `sample-body-${i}`, date, createdAt: `${date}T00:00:00Z`, updatedAt: `${date}T00:00:00Z`, kind: 'body', data: {weight: Number((70.2 + i * .13 + (i % 3) * .1).toFixed(1)), bodyFat: Number((18.5 + i * .08).toFixed(1)), waist: 78, note: '晨起测量'}});
+    result.push({id: `sample-body-${i}`, date, createdAt: `${date}T00:00:00Z`, updatedAt: `${date}T00:00:00Z`, kind: 'body', data: {weight: Number((70.2 + i * .13 + (i % 3) * .1).toFixed(1)), bodyFat: Number((18.5 + i * .08).toFixed(1)), waist: null, skeletalMuscle: Number((29.6 - i * .06).toFixed(1)), fatMass: Number(((70.2 + i * .13 + (i % 3) * .1) * (18.5 + i * .08) / 100).toFixed(1)), note: '晨起测量'}});
   }
   return sortRecords(result);
 }
