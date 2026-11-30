@@ -5,7 +5,7 @@ import {recordSchema} from './lib/validation';
 import {readSetLine,pickExerciseHeading,normalizeExerciseTitle} from './exercise-recognition';
 import {readTrainingDuration} from './training-duration';
 export const bodyFields=[
- ['weight','体重','kg'],['bodyFat','体脂率','%'],['fatMass','体脂肪','kg'],['bmi','BMI',''],['skeletalMuscle','骨骼肌','kg'],['waterKg','身体水分','kg'],['basalMetabolism','基础代谢','kcal'],['waistHipRatio','腰臀比',''],['bodyAge','身体年龄（报告值）','岁'],['waist','腰围','cm']
+ ['weight','体重','kg'],['skeletalMuscle','骨骼肌','kg'],['fatMass','体脂肪','kg'],['bodyFat','体脂率','%'],['bmi','BMI',''],['waterKg','身体水分','kg'],['basalMetabolism','基础代谢','kcal'],['waistHipRatio','腰臀比',''],['bodyAge','身体年龄（报告值）','岁']
 ] as const;
 export type Draft={kind:'body'|'strength';date:string;title:string;duration:string;note:string;metrics:Record<string,string>;exercises:{name:string;note:string;sets:{weight:string;reps:string}[]}[];intensity:string;condition:string;coachNote:string;memberFeeling:string;nextTraining:string;bodyType:string;measuredTime:string;reportedVolume:string;confidence:number;raw:string;warnings:string[]};
 const clean=(s:string)=>s.replace(/[\uFF01-\uFF5E]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/\s+/g,' ').trim();
@@ -32,7 +32,7 @@ export function parseScreenshot(ocr:OcrResult):Draft{
   return below.sort((a,b)=>height(b)-height(a))[0]?.text||'';
  };
  if(d.kind==='body'){
-  const labels:Record<string,RegExp>={weight:/体重/,bodyFat:/体脂率/,fatMass:/体脂肪/,bmi:/BMI/i,skeletalMuscle:/骨骼肌/,waterKg:/身体水分/,basalMetabolism:/基础代谢/,waistHipRatio:/腰[臀臂]比/,bodyAge:/身体年龄/,waist:/腰围/};
+  const labels:Record<string,RegExp>={weight:/体重/,bodyFat:/体脂率/,fatMass:/体脂肪/,bmi:/BMI/i,skeletalMuscle:/骨骼肌/,waterKg:/身体水分/,basalMetabolism:/基础代谢/,waistHipRatio:/腰[臀臂]比/,bodyAge:/身体年龄/};
   for(const [key,label]of Object.entries(labels)){
    const val=neighbor(label);d.metrics[key]=numberIn(val)?.[0]||'';
    if(key==='waterKg'&&/%|百分/.test(val)){d.metrics[key]='';d.warnings.push('身体水分的原图单位为百分比，不能作为 kg 保存。');}
@@ -66,7 +66,7 @@ export function parseScreenshot(ocr:OcrResult):Draft{
 }
 const optional=(s:string|undefined)=>s?.trim()?Number(s):null;
 export function draftInput(d:Draft):RecordInput{
- if(d.kind==='body')return {kind:'body',date:d.date,data:{weight:d.metrics.weight?.trim()?Number(d.metrics.weight):NaN,bodyFat:optional(d.metrics.bodyFat),waist:optional(d.metrics.waist),note:d.note,...Object.fromEntries(bodyFields.filter(([k])=>!['weight','bodyFat','waist'].includes(k)).map(([k])=>[k,optional(d.metrics[k])])),bodyType:d.bodyType,...(d.measuredTime?{measuredTime:d.measuredTime}:{})}};
+ if(d.kind==='body')return {kind:'body',date:d.date,data:{weight:d.metrics.weight?.trim()?Number(d.metrics.weight):NaN,bodyFat:optional(d.metrics.bodyFat),waist:null,note:d.note,...Object.fromEntries(bodyFields.filter(([k])=>!['weight','bodyFat','waist'].includes(k)).map(([k])=>[k,optional(d.metrics[k])])),bodyType:d.bodyType,...(d.measuredTime?{measuredTime:d.measuredTime}:{})}};
  return {kind:'strength',date:d.date,data:{title:d.title,duration:optional(d.duration),note:d.note,intensity:optional(d.intensity),condition:optional(d.condition),coachNote:d.coachNote,memberFeeling:d.memberFeeling,nextTraining:d.nextTraining,exercises:d.exercises.map(e=>({name:e.name,note:e.note,sets:e.sets.map(s=>({weight:s.weight.trim()?Number(s.weight):NaN,reps:s.reps.trim()?Number(s.reps):NaN}))}))}};
 }
 export function calculatedVolume(d:Draft){return d.exercises.reduce((sum,e)=>sum+e.sets.reduce((n,s)=>n+Number(s.weight)*Number(s.reps),0),0);}
@@ -77,7 +77,7 @@ export function volumeCheck(d:Draft):{status:'missing'|'match'|'rounded'|'mismat
  const status=Math.abs(difference)<1e-6?'match':Math.round(calculated*10**precision)/10**precision===reported?'rounded':'mismatch';
  return {status,calculated,difference};
 }
-export function recordSignature(input:RecordInput){return input.kind+':'+input.date+':'+JSON.stringify(input.kind==='body'?[input.data.weight,input.data.bodyFat,input.data.measuredTime||'']:input.kind==='strength'?input.data.exercises.map(e=>[dense(e.name),e.sets]):[input.data.title,input.data.duration,input.data.distance]);}
+export function recordSignature(input:RecordInput){return input.kind+':'+input.date+':'+JSON.stringify(input.kind==='body'?[input.data.weight,input.data.bodyFat,input.data.skeletalMuscle??null,input.data.fatMass??null,input.data.measuredTime||'']:input.kind==='strength'?input.data.exercises.map(e=>[dense(e.name),e.sets]):[input.data.title,input.data.duration,input.data.distance]);}
 export function checkDraft(d:Draft,records:FitnessRecord[],fingerprint:string,today:string){
  const input=draftInput(d),parsed=recordSchema.safeParse(input);const errors=parsed.success?[]:parsed.error.issues.map(i=>{const key=String(i.path.at(-1));const name=bodyFields.find(f=>f[0]===key)?.[1]||({date:'日期',title:'训练名称',duration:'时长',exercises:'训练动作',name:'动作名称',sets:'组数',weight:'重量',reps:'次数',intensity:'强度',condition:'状态',measuredTime:'测量时间',note:'备注'} as Record<string,string>)[key]||'填写内容';const message=i.code==='invalid_type'?'请填写有效数字':i.code==='too_big'?`数值或长度不能超过 ${i.maximum}`:i.code==='too_small'?`数值或长度不能小于 ${i.minimum}`:i.message;return `${name}：${message}`;});
  if(d.date>today)errors.push('记录日期晚于今天，请核对原图年份。');
