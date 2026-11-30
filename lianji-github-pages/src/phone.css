@@ -251,3 +251,8 @@ html[data-layout="phone"] .demo-banner button{min-height:36px;flex-shrink:0}
 html[data-layout="phone"] .body-trends-grid{grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:18px}
 html[data-layout="phone"] .body-record-card-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
 @media(max-width:760px){.body-four-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.body-trends-grid{grid-template-columns:minmax(0,1fr)}}
+.body-chart-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;border-radius:6px;scrollbar-width:thin;scrollbar-color:#b6c8ed #f3f6fb}
+.body-chart-scroll:focus-visible{outline:2px solid #2459e0;outline-offset:3px}
+.body-chart-scroll svg{max-height:none}
+.body-point-value{font-variant-numeric:tabular-nums}
+.body-chart-hint{margin:8px 0 0;color:#748095;font-size:.75rem;line-height:1.7}
