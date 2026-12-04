@@ -89,6 +89,7 @@ html[data-layout="phone"] .overview-content>.metrics-grid .metric:not(:nth-child
 html[data-layout="phone"] .overview-content>.metrics-grid .metric:nth-child(n+4){border-top:1px solid var(--line)}
 html[data-layout="phone"] .metric-value{margin:6px 0 4px}
 html[data-layout="phone"] .overview-content>.metrics-grid .metric-value strong{font-size:clamp(1.3rem,6.2vw,1.6rem);letter-spacing:-.5px}
+html[data-layout="phone"] .overview-content>.metrics-grid .metric:nth-child(3) .metric-value strong{font-size:1.25rem}
 html[data-layout="phone"] .recent-panel .section-heading{margin-bottom:2px}
 html[data-layout="phone"] .record-row{min-height:76px;padding:12px 0;row-gap:3px;column-gap:9px;grid-template-columns:32px minmax(0,1fr)}
 html[data-layout="phone"] .record-icon{width:32px;height:32px;border-radius:8px}
