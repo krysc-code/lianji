@@ -1,3 +1,4 @@
+import { softLine } from './visuals';
 import { DateRangeControl } from './date-range-control';
 import { describeDateRange, filterDateRange } from './lib/date-range';
 import type { DateRange } from './lib/date-range';
@@ -64,15 +65,15 @@ export function BodyTrend({ records, metric }: { records: FitnessRecord[]; metri
       <p className="body-trend-change">{bodyChange(data, metric)}</p>
       <div className="body-chart-scroll" tabIndex={0} role="group" aria-label={`${metric.label}曲线，可左右滚动查看每次测量数值`}><svg viewBox={`0 0 ${width} ${height}`} style={{minWidth: width, height}} role="img" aria-label={`${metric.label}趋势：${first.record.date} ${first.value} ${metric.unit} 至 ${last.record.date} ${last.value} ${metric.unit}，共 ${data.length} 次测量`}>
         {[0, .5, 1].map(f => <g key={f}>
-          <line x1={left} y1={top + f * (height - top - bottom)} x2={width - right} y2={top + f * (height - top - bottom)} stroke="#e8edf4" strokeDasharray="4 5" />
-          <text x={left - 9} y={top + f * (height - top - bottom) + 4} textAnchor="end" fill="#748095" fontSize="13">{number(max - f * (max - min), 1)}</text>
+          <line x1={left} y1={top + f * (height - top - bottom)} x2={width - right} y2={top + f * (height - top - bottom)} stroke="#eee7f3" strokeDasharray="4 5" />
+          <text x={left - 9} y={top + f * (height - top - bottom) + 4} textAnchor="end" fill="#82768d" fontSize="13">{number(max - f * (max - min), 1)}</text>
         </g>)}
-        {points.length > 1 && <polyline points={points.map(p => `${p.x},${p.y}`).join(' ')} stroke="#2459e0" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" fill="none" />}
+        {points.length > 1 && <path d={softLine(points)} stroke="#aa8ec5" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" fill="none" />}
         {points.map(p => <g key={p.record.id}>
-          <circle cx={p.x} cy={p.y} r="4" fill="#2459e0" stroke="white" strokeWidth="2"><title>{`${p.record.date} ${p.record.data.measuredTime || ''} · ${p.value} ${metric.unit}`}</title></circle>
-          <text className="body-point-value" x={p.x} y={p.y - 13} textAnchor="middle" fill="#2459e0" fontSize="14" fontWeight="600" stroke="white" strokeWidth="4" paintOrder="stroke" strokeLinejoin="round">{String(p.value)}</text>
-          <text x={p.x} y={height - 25} textAnchor="middle" fill="#748095" fontSize="12">{p.record.date.replaceAll('-', '/')}</text>
-          {p.record.data.measuredTime && <text x={p.x} y={height - 8} textAnchor="middle" fill="#748095" fontSize="11">{p.record.data.measuredTime}</text>}
+          <circle cx={p.x} cy={p.y} r="4" fill="#76549c" stroke="white" strokeWidth="2"><title>{`${p.record.date} ${p.record.data.measuredTime || ''} · ${p.value} ${metric.unit}`}</title></circle>
+          <text className="body-point-value" x={p.x} y={p.y - 13} textAnchor="middle" fill="#76549c" fontSize="14" fontWeight="600" stroke="white" strokeWidth="4" paintOrder="stroke" strokeLinejoin="round">{String(p.value)}</text>
+          <text x={p.x} y={height - 25} textAnchor="middle" fill="#82768d" fontSize="12">{p.record.date.replaceAll('-', '/')}</text>
+          {p.record.data.measuredTime && <text x={p.x} y={height - 8} textAnchor="middle" fill="#82768d" fontSize="11">{p.record.data.measuredTime}</text>}
         </g>)}
       </svg></div>
       <p className="body-chart-hint">按测量顺序排列，左右滑动查看数值与日期。</p>
