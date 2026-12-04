@@ -4,6 +4,12 @@ import {ALL_DATES,describeDateRange,validateDateRange} from './lib/date-range';
 export function DateRangeControl({value,onChange,today}:{value:DateRange;onChange:(value:DateRange)=>void;today:string}){
  const details=useRef<HTMLDetailsElement>(null);
  const apply=(range:DateRange)=>{onChange(range);if(details.current){details.current.open=false;details.current.querySelector('summary')?.focus();}};
+ useEffect(()=>{
+  const outside=(event:PointerEvent)=>{if(details.current?.open&&event.target instanceof Node&&!details.current.contains(event.target))details.current.open=false;};
+  const escape=(event:KeyboardEvent)=>{if(event.key==='Escape'&&details.current?.open){details.current.open=false;details.current.querySelector('summary')?.focus();}};
+  document.addEventListener('pointerdown',outside);document.addEventListener('keydown',escape);
+  return()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',escape);};
+ },[]);
  const id=useId();const [start,setStart]=useState(value.start),[end,setEnd]=useState(value.end);
  useEffect(()=>{setStart(value.start);setEnd(value.end);},[value.start,value.end]);
  const draft={start,end},error=validateDateRange(draft,today),changed=start!==value.start||end!==value.end;

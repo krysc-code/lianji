@@ -1,0 +1,147 @@
+/* Shared interaction language across pages, sheets, and nested review forms. */
+:root{--ui-accent:#76549c;--ui-accent-strong:#60417f;--ui-soft:#f4eff8;--ui-border:#ddd3e7;--ui-field:#fff;--ui-danger:#a44052;--ui-danger-bg:#fff1f3;--ui-success:#26765b;--ui-success-bg:#edf7f2;--ui-warning:#8b6428;--ui-warning-bg:#fff8e9;--ui-radius:8px;--ui-control:40px}
+html[data-layout="phone"] :is(.modal,.import-modal){color:var(--text);background:var(--canvas);border-radius:18px 18px 0 0;box-shadow:0 -12px 50px #352c4124}
+html[data-layout="phone"] :is(.modal,.import-modal)::backdrop{background:#352c4166;backdrop-filter:blur(3px)}
+html[data-layout="phone"] :is(.modal-heading,.import-header){padding:16px;gap:10px;background:#fff;border-color:var(--line);align-items:center}
+html[data-layout="phone"] :is(.modal-heading,.import-header) h2{font-size:1.125rem;line-height:1.45;margin:0;font-weight:650;color:var(--text)}
+html[data-layout="phone"] :is(.modal-heading,.import-header) p{font-size:.8125rem;line-height:1.6;margin:4px 0 0;color:var(--muted)}
+html[data-layout="phone"] :is(.modal-heading,.import-header)>.dialog-close{min-width:36px;min-height:36px;width:36px;height:36px;padding:8px;margin:0;background:var(--ui-soft);border-radius:50%;color:var(--blue)}
+html[data-layout="phone"] :is(.button,.file-button){min-height:var(--ui-control);padding:8px 12px;border-radius:var(--ui-radius);font-size:.875rem;line-height:1.4;gap:6px;font-weight:550;box-shadow:none}
+html[data-layout="phone"] .button.primary{background:var(--ui-accent);color:#fff;border-color:var(--ui-accent)}
+html[data-layout="phone"] .button.secondary{background:#fff;color:var(--ui-accent);border-color:var(--ui-border)}
+html[data-layout="phone"] .button.dashed{background:#fff;color:var(--ui-accent);border-color:var(--ui-border)}
+html[data-layout="phone"] .button.danger{background:var(--ui-danger);border-color:var(--ui-danger);color:#fff}
+html[data-layout="phone"] .text-button{color:var(--ui-accent);font-size:.8125rem;min-height:36px}
+html[data-layout="phone"] :is(.text-button.danger,.delete-action){color:var(--ui-danger);background:transparent}
+html[data-layout="phone"] .icon-button{border-radius:var(--ui-radius);color:var(--muted)}
+html[data-layout="phone"] :is(button,.button,summary){touch-action:manipulation}
+html[data-layout="phone"] :is(button:disabled,.button.disabled){opacity:.45;cursor:not-allowed}
+html[data-layout="phone"] :is(button,a,input,select,textarea,summary):focus-visible{outline:2px solid #9474b5;outline-offset:3px}
+html[data-layout="phone"] :is(.file-button,.import-option):focus-within{outline:2px solid #9474b5;outline-offset:3px}
+html[data-layout="phone"] button:not(:disabled):active{filter:brightness(.95)}
+@media(hover:hover){html[data-layout="phone"] .button.primary:hover{background:var(--ui-accent-strong);border-color:var(--ui-accent-strong)}html[data-layout="phone"] :is(.button.secondary,.button.dashed,.record-row,.body-record-card,.export-option,.quick-record-options>button):hover{background:var(--ui-soft);border-color:var(--ui-border)}html[data-layout="phone"] .button.danger:hover{background:#883447}html[data-layout="phone"] .text-button:hover{color:var(--ui-accent-strong)}}
+
+/* Form controls share sizing, labels, focus and error states. */
+html[data-layout="phone"] :is(.editor-body,.review-form,.excel-editor,.profile-manager) label{color:var(--text);font-size:.8125rem;line-height:1.6;font-weight:500}
+html[data-layout="phone"] :is(.editor-body,.review-form,.excel-editor,.profile-manager) label>span{color:var(--muted);font-size:.75rem;font-weight:400}
+html[data-layout="phone"] :is(.modal,.import-modal) :is(input:not([type=checkbox],[type=radio],[type=file]),select,textarea){min-width:0;max-width:100%;width:100%;min-height:var(--ui-control);padding:8px 10px;margin-top:5px;font:inherit;font-size:16px;font-weight:400;line-height:1.5;color:var(--text);background:var(--ui-field);border:1px solid var(--ui-border);border-radius:var(--ui-radius);box-sizing:border-box;box-shadow:none}
+html[data-layout="phone"] :is(.modal,.import-modal) textarea{min-height:76px;resize:vertical}
+html[data-layout="phone"] :is(input,textarea)::placeholder{color:#968a9f;opacity:1}
+html[data-layout="phone"] :is(.modal,.import-modal) :is(input,select,textarea)[aria-invalid=true]{border-color:var(--ui-danger);background:var(--ui-danger-bg)}
+html[data-layout="phone"] input[type=checkbox]{accent-color:var(--ui-accent);width:18px;height:18px;min-height:0;flex-shrink:0}
+html[data-layout="phone"] :is(.editor-body,.detail-content,.export-content,.profile-manager,.review-form,.excel-content){padding:16px}
+html[data-layout="phone"] :is(.form-row,.review-grid){gap:12px 10px;margin-bottom:14px;min-width:0}
+html[data-layout="phone"] .field{margin-bottom:14px}
+html[data-layout="phone"] :is(.exercise-note-field,.record-note-field){margin:12px 0}
+html[data-layout="phone"] :is(.exercise-note-field,.record-note-field) textarea{margin-top:5px;padding:8px 10px;font-weight:400}
+html[data-layout="phone"] :is(.exercise-block,.review-exercise){padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;margin:12px 0}
+html[data-layout="phone"] :is(.exercise-number,.quick-record-icon,.export-file,.export-file.json){background:var(--ui-soft);color:var(--ui-accent)}
+html[data-layout="phone"] :is(.exercise-name,.review-exercise-title){gap:8px}
+html[data-layout="phone"] :is(.sets-head,.review-set-label){font-size:.75rem;color:var(--muted);margin:8px 0 4px}
+html[data-layout="phone"] :is(.set-input-row,.review-set){gap:7px;margin-bottom:6px;align-items:center}
+html[data-layout="phone"] :is(.set-input-row,.review-set) input{margin-top:0;font-variant-numeric:tabular-nums}
+html[data-layout="phone"] :is(.set-input-row,.review-set) .icon-button{min-height:40px;padding:6px;color:var(--muted)}
+html[data-layout="phone"] .add-set{min-height:36px;color:var(--ui-accent);font-size:.8125rem}
+html[data-layout="phone"] :is(.form-hint,.previous-hint,.muted,.save-note){color:var(--muted);font-size:.75rem;line-height:1.65}
+html[data-layout="phone"] :is(.manual-extra,.review-texts,.ocr-evidence,.source-audit,.excel-content details){border:1px solid var(--line);border-radius:10px;background:#fff;padding:10px 12px;margin:12px 0}
+html[data-layout="phone"] :is(.manual-extra,.review-texts,.ocr-evidence,.source-audit,.excel-content details)>summary{cursor:pointer;min-height:32px;color:var(--text);font-size:.8125rem;font-weight:600;line-height:1.6;align-content:center}
+html[data-layout="phone"] :is(.manual-extra,.review-texts,.ocr-evidence,.source-audit,.excel-content details)[open]>summary{margin-bottom:8px;color:var(--ui-accent)}
+html[data-layout="phone"] :is(.manual-extra,.review-texts) label{margin:10px 0}
+html[data-layout="phone"] :is(.ocr-evidence,.source-audit) :is(p,pre,li){font-size:.8125rem;line-height:1.7;color:var(--muted)}
+html[data-layout="phone"] .source-audit pre{background:var(--ui-soft);border-radius:8px}
+html[data-layout="phone"] :is(.modal-footer,.import-footer){position:sticky;bottom:0;z-index:4;display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#fff}
+html[data-layout="phone"] :is(.modal-footer,.import-footer)>.button{flex:1;min-width:0;min-height:44px;padding:9px 12px;margin:0;font-size:.875rem;white-space:normal}
+html[data-layout="phone"] .import-footer>span{color:var(--muted);font-size:.75rem}
+html[data-layout="phone"] .confirm-content{padding:16px;color:var(--muted);font-size:.875rem;line-height:1.75}
+html[data-layout="phone"] .confirm-dialog .modal-footer{position:static}
+
+/* One selection language for tabs, filters, users and import queues. */
+html[data-layout="phone"] :is(.segmented,.editor-kind){background:var(--ui-soft);border-radius:9px;padding:3px;gap:3px}
+html[data-layout="phone"] :is(.segmented,.editor-kind) button{border:1px solid transparent;border-radius:7px;min-height:34px;padding:6px 10px;color:var(--muted);background:transparent;font-size:.8125rem;box-shadow:none}
+html[data-layout="phone"] :is(.segmented,.editor-kind) button.selected{color:var(--ui-accent);background:#fff;border-color:var(--ui-border)}
+html[data-layout="phone"] :is(.history-search,.history-tools input[type=month],.date-range-picker,.date-range-fields input){border-color:var(--ui-border);border-radius:var(--ui-radius);color:var(--text)}
+html[data-layout="phone"] .history-search:focus-within{outline:2px solid #9474b5;outline-offset:2px}
+html[data-layout="phone"] .quick-record-options{padding:12px 16px calc(16px + env(safe-area-inset-bottom));gap:8px}
+html[data-layout="phone"] .quick-record-options>button{min-height:66px;padding:11px 12px;gap:10px;border:1px solid var(--line);border-radius:12px;background:#fff}
+html[data-layout="phone"] .quick-record-options strong{font-size:.9375rem;color:var(--text)}
+html[data-layout="phone"] .quick-record-options small{font-size:.75rem;color:var(--muted);margin-top:3px}
+html[data-layout="phone"] .quick-record-icon{width:36px;height:36px;border-radius:9px}
+html[data-layout="phone"] .quick-record-icon.screenshot{background:var(--ui-soft);color:var(--ui-accent)}
+html[data-layout="phone"] .profile-list{gap:8px}
+html[data-layout="phone"] .profile-choice{padding:10px;gap:8px;background:#fff;border-color:var(--line);border-radius:10px}
+html[data-layout="phone"] .profile-choice.current{border-color:#bca4d0;background:var(--ui-soft)}
+html[data-layout="phone"] .profile-choice-name small{color:var(--ui-accent)}
+html[data-layout="phone"] .profile-add{margin-top:16px;padding-top:16px;border-color:var(--line)}
+html[data-layout="phone"] :is(.profile-add p,.profile-manager h3 span){color:var(--muted);font-size:.8125rem;line-height:1.7}
+html[data-layout="phone"] .profile-choice :is(.button,.text-button){min-height:36px;font-size:.8125rem;padding:6px 8px}
+html[data-layout="phone"] .export-option{padding:12px;gap:10px;min-height:70px;border-color:var(--line);border-radius:12px;margin-top:10px;background:#fff}
+html[data-layout="phone"] .export-option strong{font-size:.9375rem;color:var(--text)}
+html[data-layout="phone"] :is(.export-option small,.export-content>p){color:var(--muted);line-height:1.65}
+html[data-layout="phone"] .export-file{width:38px;height:42px;flex-shrink:0;border-radius:8px}
+
+/* Import and correction screens use the same fields and status colors. */
+html[data-layout="phone"] .import-toolbar{padding:12px 16px;gap:10px;background:var(--ui-soft);border-bottom:1px solid var(--line)}
+html[data-layout="phone"] .import-toolbar>span{font-size:.75rem;color:var(--muted);line-height:1.6}
+html[data-layout="phone"] :is(.import-empty,.excel-empty){margin:16px;padding:20px 14px;border:1px dashed #c8b5d7;border-radius:12px;background:#fff;color:var(--muted)}
+html[data-layout="phone"] .excel-empty{margin:0;padding:16px}
+html[data-layout="phone"] :is(.import-empty,.excel-empty) h3{font-size:1rem;color:var(--text);margin:8px 0}
+html[data-layout="phone"] :is(.import-empty,.excel-empty) p{font-size:.8125rem;color:var(--muted);line-height:1.75}
+html[data-layout="phone"] .excel-columns{color:var(--ui-accent)}
+html[data-layout="phone"] .scan-art{background:var(--ui-soft);border-color:var(--ui-border);color:var(--ui-accent)}
+html[data-layout="phone"] .import-steps{gap:12px;font-size:.75rem;color:var(--ui-accent);margin-top:16px}
+html[data-layout="phone"] .image-queue{gap:8px;padding:12px 16px;background:#fff;border-color:var(--line)}
+html[data-layout="phone"] .image-queue button{background:#fff;border:1px solid var(--ui-border);border-radius:8px;color:var(--text);padding:9px 11px}
+html[data-layout="phone"] .image-queue button.selected{background:var(--ui-soft);border-color:#bca4d0;color:var(--ui-accent)}
+html[data-layout="phone"] .image-queue small{color:var(--muted)}
+html[data-layout="phone"] .image-evidence{padding:14px 16px;background:var(--ui-soft);border-color:var(--line)}
+html[data-layout="phone"] .image-evidence p{font-size:.75rem;color:var(--muted);line-height:1.6}
+html[data-layout="phone"] :is(.evidence-heading,.review-heading){gap:8px;align-items:center;margin-bottom:8px}
+html[data-layout="phone"] :is(.evidence-heading,.review-heading) h3{font-size:.9375rem;color:var(--text)}
+html[data-layout="phone"] .review-heading>span{font-size:.75rem;color:var(--muted)}
+html[data-layout="phone"] .review-form fieldset{margin-top:14px}
+html[data-layout="phone"] .excel-summary{margin:14px 0;gap:8px}
+html[data-layout="phone"] .excel-summary>div{background:var(--ui-soft);padding:10px 4px;border-radius:8px}
+html[data-layout="phone"] .excel-summary strong{color:var(--ui-accent);font-size:1.3rem}
+html[data-layout="phone"] :is(.excel-summary span,.excel-file span,.excel-preview summary span,.excel-exercise p){color:var(--muted);font-size:.75rem}
+html[data-layout="phone"] .excel-pager{gap:6px;flex-wrap:wrap}
+html[data-layout="phone"] .excel-pager .button{min-height:36px;padding:6px 8px;font-size:.8125rem}
+html[data-layout="phone"] .excel-pager input{width:54px;margin:0}
+html[data-layout="phone"] :is(.excel-exercise,.detail-exercise){border-color:var(--line)}
+html[data-layout="phone"] :is(.excel-check,.review-form .check-label){display:flex;align-items:flex-start;gap:9px;min-height:40px;padding:10px 0;font-size:.8125rem;font-weight:400;line-height:1.65;color:var(--text)}
+html[data-layout="phone"] :is(.excel-check,.check-label) input{margin-top:3px}
+html[data-layout="phone"] :is(.review-warnings,.excel-notice,.volume-check.warning,.backup-owner-check){background:var(--ui-warning-bg);color:var(--ui-warning);border:1px solid #ecdbb7;border-radius:10px;padding:12px;font-size:.8125rem;line-height:1.7}
+html[data-layout="phone"] :is(.form-error,.error-banner,.delete-warning,.profile-global-error){background:var(--ui-danger-bg);color:var(--ui-danger);border:1px solid #edcbd2;border-radius:9px;padding:11px 12px;font-size:.8125rem;line-height:1.7}
+html[data-layout="phone"] :is(.delete-error,.date-range-hint.invalid){color:var(--ui-danger)}
+html[data-layout="phone"] :is(.validation-ok,.volume-check:not(.warning)){background:var(--ui-success-bg);color:var(--ui-success);border:1px solid #cfe5d8;border-radius:9px;padding:12px;font-size:.8125rem;line-height:1.7}
+html[data-layout="phone"] .import-success strong{color:var(--ui-success)}
+html[data-layout="phone"] :is(.inline-info,.demo-banner){background:var(--ui-soft);color:var(--ui-accent);border-radius:9px}
+html[data-layout="phone"] :is(.detail-set,.detail-note,.detail-extra){color:var(--text)}
+html[data-layout="phone"] .detail-set{padding:9px 0;border-color:var(--line);font-size:.875rem}
+html[data-layout="phone"] .detail-set>svg{color:var(--ui-success)}
+html[data-layout="phone"] :is(.detail-note,.detail-extra) p{font-size:.875rem;line-height:1.75;color:var(--muted)}
+html[data-layout="phone"] .detail-note{background:var(--ui-soft);padding:12px;border-radius:10px}
+html[data-layout="phone"] .detail-stats{gap:8px}
+html[data-layout="phone"] .detail-stats>span{padding:7px 9px;border-radius:7px;background:var(--ui-soft);color:var(--ui-accent);font-size:.8125rem}
+html[data-layout="phone"] .toast{background:var(--text);color:white;border:0;border-radius:9px;padding:11px 14px;font-size:.8125rem;box-shadow:0 6px 20px #352c411a}
+html[data-layout="phone"] .body-record-card{background:#fff;border-color:var(--line);border-radius:12px}
+html[data-layout="phone"] .body-trend-change{color:var(--ui-accent)}
+html[data-layout="phone"] .pr-badge{background:var(--ui-soft);color:var(--ui-accent)}
+html[data-layout="phone"] .pr-item>strong{color:var(--text)}
+
+/* Seven chronological dates per row, still without padding or weekday labels. */
+.calendar-month-row{gap:18px;justify-content:center;padding:8px 0}
+.calendar-month-grid{grid-template-columns:repeat(7,minmax(0,1fr));max-width:165px;flex:0 1 165px}
+.calendar-period-label{flex-basis:42px}
+.calendar-period-label strong{font-size:1rem}
+.calendar-period-label span{font-size:.75rem}
+
+/* Original artwork: turn the whole head and blink its original eye paths. */
+.tab-kitty{display:block;width:36px;height:28px;transform-origin:50% 80%;animation:none;line-height:0}
+html[data-layout="phone"] .phone-tabs .tab-kitty svg{display:block;width:36px;height:28px;overflow:visible}
+.tab-kitty .kitty-eye{transform-box:fill-box;transform-origin:50% 50%}
+.tab-kitty[data-animate=true]{animation:kitty-head-tilt .76s ease-in-out both}
+.tab-kitty[data-animate=true] .kitty-eye{animation:kitty-eye-blink .76s ease-in-out both}
+@keyframes kitty-head-tilt{0%,100%{transform:rotate(0) translateY(0)}30%,65%{transform:rotate(-14deg) translateY(-2px)}82%{transform:rotate(3deg) translateY(0)}}
+@keyframes kitty-eye-blink{0%,28%,64%,100%{transform:scaleY(1)}40%,51%{transform:scaleY(.08)}}
+@media(prefers-reduced-motion:reduce){.tab-kitty[data-animate=true],.tab-kitty[data-animate=true] .kitty-eye{animation:none}html[data-layout="phone"] *,html[data-layout="phone"] *::before,html[data-layout="phone"] *::after{scroll-behavior:auto;transition:none}}
+@media(max-width:350px){html[data-layout="phone"] :is(.modal-heading,.import-header,.editor-body,.detail-content,.export-content,.profile-manager,.review-form,.excel-content){padding:14px}html[data-layout="phone"] :is(.modal-footer,.import-footer){padding-left:14px;padding-right:14px}.calendar-month-grid{max-width:153px;flex-basis:153px}.calendar-month-row{gap:14px}}
