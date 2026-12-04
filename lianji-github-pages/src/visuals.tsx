@@ -10,6 +10,6 @@ export function softLine(points: Point[]): string {
   return path;
 }
 declare const __KITTY_HEAD__: string;
-export function KittyTab() {
-  return <img className="tab-kitty" src={__KITTY_HEAD__} alt="" aria-hidden="true" width="36" height="28" draggable={false}/>;
+export function KittyTab({animate=false}:{animate?:boolean}) {
+  return <span className="tab-kitty" data-animate={animate} aria-hidden="true" dangerouslySetInnerHTML={{__html:__KITTY_HEAD__}}/>;
 }
