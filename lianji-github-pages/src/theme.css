@@ -6,31 +6,31 @@ html[data-layout="phone"] .app-shell{background:var(--canvas);box-shadow:none}
 html[data-layout="phone"] .topbar{background:var(--canvas);border-bottom:0}
 html[data-layout="phone"] .breadcrumb:before{color:var(--blue);letter-spacing:1px}
 html[data-layout="phone"] .breadcrumb>strong{color:var(--muted)}
-html[data-layout="phone"] .identity-bar{border:0;border-radius:10px;margin-bottom:12px;background:#f1ecf6;padding:8px 10px}
-html[data-layout="phone"] .identity-select{color:var(--muted);font-size:.8125rem}
-html[data-layout="phone"] .identity-select select{color:var(--text);background:transparent}
+html[data-layout="phone"] .identity-bar{border:0;border-radius:10px;margin-bottom:10px;background:#f1ecf6;padding:4px 8px}
+html[data-layout="phone"] .identity-select{color:var(--muted);font-size:.75rem;flex-direction:row;align-items:center;gap:8px;white-space:nowrap}
+html[data-layout="phone"] .identity-select select{color:var(--text);background:transparent;flex:1;min-width:0;width:0;min-height:34px}
 .profile-initial,.avatar,.profile-initial.default{background:#e7dcf1!important;color:var(--blue)!important}
-html[data-layout="phone"] .identity-bar>.button{background:transparent;color:var(--blue);font-size:.8125rem;border-color:transparent}
-html[data-layout="phone"] .page-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:5px 0 20px;min-height:76px}
-html[data-layout="phone"] .page-heading h1{font-size:1.65rem;font-weight:650;letter-spacing:0}
+html[data-layout="phone"] .identity-bar>.button{background:transparent;color:var(--blue);font-size:.75rem;border-color:transparent;min-height:36px;padding:5px 7px}
+html[data-layout="phone"] .page-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 14px;min-height:0}
+html[data-layout="phone"] .page-heading h1{font-size:1.375rem;font-weight:650;letter-spacing:0}
 html[data-layout="phone"] .page-heading .date-line{font-size:.8125rem;color:var(--muted)}
 .heading-dot{display:none}
-html[data-layout="phone"] .overview-content{gap:20px}
-html[data-layout="phone"] .overview-content>.training-calendar{order:0;margin:0}
-html[data-layout="phone"] .overview-content>.metrics-heading{order:1;margin:2px 0 -8px}
-html[data-layout="phone"] .overview-content>.metrics-grid{order:2}
-html[data-layout="phone"] .overview-content>.recent-panel{order:3}
+html[data-layout="phone"] .overview-content{gap:14px}
+html[data-layout="phone"] .overview-content>.training-calendar{order:3;margin:0}
+html[data-layout="phone"] .overview-content>.metrics-heading{order:0;margin:0 0 -4px}
+html[data-layout="phone"] .overview-content>.metrics-grid{order:1;grid-template-columns:repeat(3,minmax(0,1fr))}
+html[data-layout="phone"] .overview-content>.recent-panel{order:2}
 html[data-layout="phone"] .overview-content>.overview-bottom{order:4}
 .panel,html[data-layout="phone"] .panel{border-color:var(--line);border-radius:14px;box-shadow:none;background:#fff}
 html[data-layout="phone"] .metrics-grid{gap:0;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
-html[data-layout="phone"] .metric{border:0;border-radius:0;background:transparent;padding:17px 14px}
+html[data-layout="phone"] .metric{border:0;border-radius:0;background:transparent;padding:12px 10px}
 html[data-layout="phone"] .metric:nth-child(even){border-left:1px solid var(--line)}
 html[data-layout="phone"] .metric:nth-child(n+3){border-top:1px solid var(--line)}
-html[data-layout="phone"] .metric-top{color:var(--muted);font-size:.875rem}
+html[data-layout="phone"] .metric-top{color:var(--muted);font-size:.75rem}
 html[data-layout="phone"] .metric-icon{display:none}
-html[data-layout="phone"] .metric-value strong{color:var(--text);font-size:1.85rem;font-weight:600}
+html[data-layout="phone"] .metric-value strong{color:var(--text);font-size:1.6rem;font-weight:600}
 html[data-layout="phone"] .metric-value>span{color:var(--muted);font-size:.8125rem}
-html[data-layout="phone"] .metric p{font-size:.8125rem;color:var(--muted)}
+html[data-layout="phone"] .metric p{font-size:.75rem;color:var(--muted)}
 .button.primary{background:var(--blue);border-color:var(--blue);box-shadow:none}.button.primary:hover{background:var(--blue-dark)}
 .button.secondary{color:var(--blue);border-color:#ded2e9;background:#fff}.button.secondary:hover{background:#f5f0f9}
 .text-button,.icon-button{color:var(--blue)}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #b79dce;outline-offset:3px}
@@ -57,14 +57,54 @@ html[data-layout="phone"] .body-record-card-heading>span,html[data-layout="phone
 .import-eyebrow,.excel-summary strong{color:var(--blue)}.import-toolbar,.exercise-block{background:#faf7fc}.excel-summary>div,.inline-info,.demo-banner{background:#f0e9f6;color:#705887}.excel-empty{background:#fcfaff;border-color:#d8c9e5}.excel-columns{color:var(--blue)}.excel-check input{accent-color:var(--blue)}
 html[data-layout="phone"] .exercise-note-field,html[data-layout="phone"] .record-note-field{color:var(--text)}
 html[data-layout="phone"] .phone-storage-note{color:var(--muted)}
-.training-calendar .section-heading{margin:0}.calendar-view{display:flex;gap:3px;border-radius:8px;padding:3px;background:#f4eff8}.calendar-view button{min-width:42px;min-height:36px;border-radius:6px;background:transparent;color:var(--muted);font-size:.875rem}.calendar-view button[aria-pressed=true]{background:#fff;color:var(--blue);font-weight:650}
-.calendar-period{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;gap:8px;align-items:center;margin:14px 0 2px}.calendar-period .text-button{min-height:44px;font-size:.875rem;padding:0}.calendar-period input,.calendar-period select{width:100%;min-width:0;min-height:44px;padding:7px 5px;background:transparent;border:1px solid var(--line);border-radius:8px;color:var(--text);font-size:16px;text-align:center}
-.calendar-count{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:4px 0 13px;color:var(--muted);font-size:.875rem}.calendar-count strong{color:var(--blue);font-weight:650}.calendar-count .text-button{min-height:36px;font-size:.8125rem}.calendar-count-times{font-size:.8125rem}
-.calendar-weekdays,.calendar-month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;max-width:232px;margin-left:auto;margin-right:auto}.calendar-weekdays{font-size:.8125rem;color:var(--muted);text-align:center;margin-bottom:8px}.calendar-day{display:flex;align-items:center;justify-content:center;aspect-ratio:1;border-radius:4px;background:#f5f3f8;color:#766583;font-size:.875rem;position:relative;padding:0;border:1px solid #e8e3ef;font-variant-numeric:tabular-nums}.calendar-day.is-trained{background:#4c1d95;border-color:#4c1d95;color:white;font-weight:650}.calendar-day.is-future{background:#f5f3f8;color:#9d90a8}.calendar-day.is-selected{outline:2px solid #a381c2;outline-offset:2px}.calendar-day.is-today:after{content:'';position:absolute;bottom:4px;left:calc(50% - 2px);width:4px;height:4px;border-radius:50%;background:currentColor}.calendar-blank{aspect-ratio:1;display:block}
-.calendar-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:15px;color:var(--muted);font-size:.8125rem}.calendar-legend>span{display:flex;align-items:center;gap:6px}.calendar-legend i{width:11px;height:11px;border-radius:2px;background:#f5f3f8;border:1px solid #e8e3ef}.calendar-legend i.trained{background:#4c1d95;border-color:#4c1d95}.calendar-legend i.today{background:transparent;border:1px solid #a381c2;position:relative}.calendar-legend i.today:after{content:'';width:3px;height:3px;border-radius:50%;background:#76549c;position:absolute;left:3px;top:3px}
-.calendar-year-grid{display:grid;grid-template-columns:repeat(21,minmax(0,1fr));gap:3px;max-width:360px;margin:0 auto}.calendar-year-grid .calendar-day{border-radius:2px;min-width:0;min-height:0}.calendar-year-grid .calendar-day.is-selected{outline-offset:1px}.calendar-year-grid .calendar-day.is-today:after{width:3px;height:3px;left:calc(50% - 1.5px);bottom:calc(50% - 1.5px)}.calendar-year-hint{font-size:.75rem;line-height:1.6;color:var(--muted);margin:0 0 10px}.calendar-year-ends{display:flex;justify-content:space-between;max-width:360px;margin:8px auto 0;font-size:.75rem;color:var(--muted)}
-.calendar-day-detail{border-top:1px solid var(--line);padding-top:13px;margin-top:14px}.calendar-day-detail h3{font-size:.875rem;color:var(--muted);font-weight:500}.calendar-day-detail>p{font-size:.875rem;color:var(--muted);margin-top:8px}.calendar-day-detail>button{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:12px;width:100%;min-height:48px;background:transparent;color:var(--text);border-bottom:1px solid var(--line);padding:10px 0;font-size:.9375rem}.calendar-day-detail>button:last-child{border-bottom:0}.calendar-day-detail small{font-size:.8125rem;color:var(--blue);flex-shrink:0}
-@media(max-width:350px){.calendar-month-grid,.calendar-weekdays{gap:4px}.calendar-period{grid-template-columns:44px minmax(0,1fr) 44px;gap:4px}.calendar-year-grid{gap:2px}html[data-layout="phone"] .metric-value strong{font-size:1.65rem}}
+/* Continuous day grids share one cell style: only training changes the fill. */
+.training-calendar .section-heading{margin:0}.calendar-view{display:flex;gap:2px;border-radius:7px;padding:2px;background:#f4eff8}.calendar-view button{min-width:34px;min-height:30px;border-radius:5px;background:transparent;color:var(--muted);font-size:.8125rem}.calendar-view button[aria-pressed=true]{background:#fff;color:var(--blue);font-weight:650}
+.calendar-period{display:flex;gap:5px;align-items:center;margin:10px 0 8px}.calendar-arrow{display:grid;place-items:center;width:32px;min-width:32px;height:34px;padding:0;border-radius:6px;background:#f7f4fa;color:var(--blue);font-size:1.35rem;line-height:1}.calendar-period input,.calendar-period select{flex:1;width:0;max-width:170px;min-width:0;height:34px;min-height:34px;padding:3px 6px;background:#fff;border:1px solid var(--line);border-radius:6px;color:var(--text);font-size:16px;text-align:center}.calendar-period .calendar-reset{min-height:34px;margin-left:auto;padding:3px 6px;font-size:.75rem}
+.calendar-count{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 12px;color:var(--muted);font-size:.75rem}.calendar-count strong{color:var(--blue);font-weight:650}.calendar-count-times{font-size:inherit}
+.calendar-day-grid{display:grid;grid-template-columns:repeat(21,minmax(0,1fr));gap:3px;width:100%;max-width:312px;margin:0 auto}.calendar-day-grid .calendar-day{display:block;aspect-ratio:1;width:100%;min-width:0;min-height:0;padding:0;border:0;border-radius:2px;background:#f5f3f8;box-shadow:inset 0 0 0 1px #e8e3ef;position:relative}.calendar-day-grid .calendar-day.is-trained{background:#4c1d95;box-shadow:none}.calendar-day-grid .calendar-day.is-today{outline:1px solid #9474b5;outline-offset:1px}.calendar-day-grid .calendar-day.is-selected{outline:2px solid #b69acc;outline-offset:1px}.calendar-day-grid .calendar-day:focus-visible{outline:2px solid #352c41;outline-offset:2px}
+.calendar-month-row{display:flex;align-items:center;gap:12px;padding:4px 0}.calendar-period-label{display:flex;flex:0 0 38px;flex-direction:column;gap:3px;line-height:1.4}.calendar-period-label strong{font-size:.9375rem;font-weight:600;color:var(--text);white-space:nowrap}.calendar-period-label span{font-size:.6875rem;color:var(--muted);white-space:nowrap}.calendar-month-grid{grid-template-columns:repeat(16,minmax(0,1fr));flex:1;min-width:0;max-width:237px;margin:0}
+.calendar-legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-size:.75rem}.calendar-legend>span{display:flex;align-items:center;gap:5px}.calendar-legend i{width:9px;height:9px;border-radius:2px;background:#f5f3f8;box-shadow:inset 0 0 0 1px #e8e3ef}.calendar-legend i.trained{background:#4c1d95;box-shadow:none}.calendar-legend i.today{outline:1px solid #9474b5;outline-offset:1px}
+.calendar-year-ends{display:flex;justify-content:space-between;max-width:312px;margin:6px auto 0;font-size:.6875rem;color:var(--muted)}
+.calendar-day-detail{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}.calendar-day-detail h3{font-size:.8125rem;color:var(--muted);font-weight:500}.calendar-day-detail>p{font-size:.8125rem;color:var(--muted);margin-top:6px}.calendar-day-detail>button{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:8px;width:100%;min-height:42px;background:transparent;color:var(--text);border-bottom:1px solid var(--line);padding:8px 0;font-size:.875rem}.calendar-day-detail>button:last-child{border-bottom:0}.calendar-day-detail small{font-size:.75rem;color:var(--blue);flex-shrink:0}
+
+/* Smaller controls keep the numbers and recent sessions near the top. */
+html[data-layout="phone"] main{padding-top:10px}
+html[data-layout="phone"] .identity-bar>.profile-initial{display:none}
+html[data-layout="phone"] .panel{padding:14px}
+html[data-layout="phone"] .section-heading{margin-bottom:12px}
+html[data-layout="phone"] .section-heading.range-heading{position:relative;display:flex;flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+html[data-layout="phone"] .range-heading>h2{flex-shrink:0}
+html[data-layout="phone"] .date-range-picker{position:relative;flex:0 1 200px;width:auto;max-width:100%;border-radius:7px}
+html[data-layout="phone"] .date-range-picker>summary{min-height:34px;padding:5px 8px;gap:6px;font-size:.75rem}
+html[data-layout="phone"] .date-range-picker>summary strong{font-size:.75rem;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+html[data-layout="phone"] .date-range-picker[open]{z-index:35}
+html[data-layout="phone"] .date-range-control{position:absolute;right:0;top:calc(100% + 5px);z-index:35;width:min(290px,calc(100vw - 48px));padding:10px;border:1px solid var(--line);border-radius:9px;background:#fff;box-shadow:0 8px 24px #352c4114}
+html[data-layout="phone"] .date-range-fields{gap:8px}
+html[data-layout="phone"] .date-range-fields input{min-height:36px;padding:5px 8px}
+html[data-layout="phone"] .date-range-actions{gap:8px}
+html[data-layout="phone"] .date-range-actions .button{min-height:36px;padding:5px 10px}
+html[data-layout="phone"] .date-range-control .date-range-hint{margin-top:8px;line-height:1.5}
+html[data-layout="phone"] .overview-content>.metrics-grid .metric{border-left:0;border-top:0}
+html[data-layout="phone"] .overview-content>.metrics-grid .metric:not(:nth-child(3n+1)){border-left:1px solid var(--line)}
+html[data-layout="phone"] .overview-content>.metrics-grid .metric:nth-child(n+4){border-top:1px solid var(--line)}
+html[data-layout="phone"] .metric-value{margin:6px 0 4px}
+html[data-layout="phone"] .overview-content>.metrics-grid .metric-value strong{font-size:clamp(1.3rem,6.2vw,1.6rem);letter-spacing:-.5px}
+html[data-layout="phone"] .recent-panel .section-heading{margin-bottom:2px}
+html[data-layout="phone"] .record-row{min-height:76px;padding:12px 0;row-gap:3px;column-gap:9px;grid-template-columns:32px minmax(0,1fr)}
+html[data-layout="phone"] .record-icon{width:32px;height:32px;border-radius:8px}
+html[data-layout="phone"] .record-info>span{margin-top:2px;font-size:.75rem}
+html[data-layout="phone"] .record-meta{gap:8px}
+html[data-layout="phone"] .record-meta small{font-size:.75rem}
+html[data-layout="phone"] .history-tools{gap:8px}
+html[data-layout="phone"] .history-tools>.segmented{width:auto;flex:0 0 auto}
+html[data-layout="phone"] .history-tools>.segmented button{min-height:34px;padding:5px 12px}
+html[data-layout="phone"] .history-search{min-height:38px}
+html[data-layout="phone"] .history-tools input[type=month]{min-height:36px;width:160px;padding:4px 8px}
+html[data-layout="phone"] .editor-kind{gap:6px;margin-bottom:14px}
+html[data-layout="phone"] .editor-kind button{min-height:38px;padding:6px 10px}
+html[data-layout="phone"] .training-calendar .section-heading{margin-bottom:0}
+html[data-layout="phone"] .overview-content>.metrics-heading.range-heading{margin:0 0 -6px}
+@media(max-width:350px){html[data-layout="phone"] .overview-content>.metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}html[data-layout="phone"] .overview-content>.metrics-grid .metric:nth-child(n){border-left:0;border-top:0}html[data-layout="phone"] .overview-content>.metrics-grid .metric:nth-child(even){border-left:1px solid var(--line)}html[data-layout="phone"] .overview-content>.metrics-grid .metric:nth-child(n+3){border-top:1px solid var(--line)}.calendar-day-grid{gap:2px}.calendar-month-row{gap:9px}html[data-layout="phone"] .date-range-picker{flex-basis:180px}}
 
 html[data-layout="phone"] .phone-tabs button.active .tab-symbol{background:transparent}
 html[data-layout="phone"] .phone-tabs .phone-record-tab.active .tab-symbol{background:#f0e9f6}
