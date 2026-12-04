@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
-const version = '2026.12.04-lavender.2';
+const version = '2026.12.04-calendar.1';
 const read = (path, encoding) => readFile(root + path, encoding);
 
 // Models and the OCR runtime stay in the page; uploaded images never leave the browser.
@@ -25,7 +25,7 @@ const workerCode = core + ';globalThis.TesseractCore=TesseractCore;\n' + worker.
 const result = await build({
   entryPoints: [root + 'src/entry.tsx'], bundle: true, write: false,
   format: 'iife', platform: 'browser', target: ['es2020'], jsx: 'automatic', minify: true,
-  define: { 'process.env.NODE_ENV': '"production"', __OCR_WORKER__: JSON.stringify(workerCode) },
+  define: { 'process.env.NODE_ENV': '"production"', __OCR_WORKER__: JSON.stringify(workerCode), __KITTY_HEAD__: JSON.stringify('data:image/svg+xml,' + encodeURIComponent(await read('public/kitty-head.svg', 'utf8'))) },
   metafile: true, legalComments: 'inline',
 });
 // Public source contains an empty importer, never a personal backup or screenshot.
