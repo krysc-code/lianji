@@ -1,0 +1,58 @@
+import {strict as assert} from 'node:assert';
+import {test} from 'node:test';
+import {build} from 'esbuild';
+import {mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {createRequire} from 'node:module';
+
+const dir=await mkdtemp(join(tmpdir(),'lianji-calendar-'));
+let api;
+try {
+  await build({stdin:{contents:`export {monthCells,trainingDays} from './src/training-calendar'; export {softLine} from './src/visuals'; export {bodySeries} from './src/body-dashboard'; import {TrainingCalendar} from './src/training-calendar'; import {BodyTrend,bodyMetrics} from './src/body-dashboard'; import {createElement} from 'react'; import {renderToStaticMarkup} from 'react-dom/server'; export const calendarHtml=props=>renderToStaticMarkup(createElement(TrainingCalendar,props)); export const trendHtml=records=>renderToStaticMarkup(createElement(BodyTrend,{records,metric:bodyMetrics[0]}));`,resolveDir:new URL('..',import.meta.url).pathname,loader:'tsx'},bundle:true,platform:'node',format:'cjs',jsx:'automatic',outfile:join(dir,'check.cjs')});
+  api=createRequire(import.meta.url)(join(dir,'check.cjs'));
+} finally {await rm(dir,{recursive:true,force:true});}
+const {monthCells,trainingDays,softLine,bodySeries,calendarHtml,trendHtml}=api;
+const common={createdAt:'2024-01-01T00:00:00Z',updatedAt:'2024-01-01T00:00:00Z'};
+const workout=(id,date)=>({...common,id,date,kind:'cardio',data:{title:'测试训练',duration:60,distance:3,note:''}});
+const body=(id,date,extra={})=>({...common,id,date,kind:'body',data:{weight:60,bodyFat:null,waist:null,note:'',...extra}});
+
+test('month grids use Monday-first weeks and retain leap days',()=>{
+  const leap=monthCells(2024,2);assert.equal(leap.filter(Boolean).length,29);assert.equal(leap[3],'2024-02-01');assert.equal(leap.length%7,0);
+  assert.equal(monthCells(2025,2).filter(Boolean).length,28);
+  assert.equal(monthCells(2024,9)[6],'2024-09-01');
+  assert.equal(monthCells(2024,12).filter(Boolean).at(-1),'2024-12-31');
+});
+test('year grids contain exactly 365 or 366 unique days',()=>{
+  for(const [year,count] of [[2024,366],[2025,365]]){
+    const dates=Array.from({length:12},(_,i)=>monthCells(year,i+1)).flat().filter(Boolean);
+    assert.equal(new Set(dates).size,count);assert.equal(dates.length,count);
+  }
+});
+test('calendar counts training days once and excludes measurement-only days',()=>{
+  const days=trainingDays([workout('a','2024-02-01'),workout('b','2024-02-01'),body('c','2024-02-02')]);
+  assert.equal(days.size,1);assert.equal(days.get('2024-02-01').length,2);
+});
+test('month calendar exposes full dates, selected day details and month/year controls',()=>{
+  const html=calendarHtml({records:[workout('a','2024-02-01')],today:'2024-02-01',onOpen:()=>{}});
+  assert.ok(html.includes('2024-02-01，已训练 1 次'));assert.ok(html.includes('测试训练'));
+  assert.ok(html.includes('日历显示维度'));assert.ok(html.includes('选择日历月份'));assert.ok(html.includes('is-trained'));
+  assert.equal((html.match(/class="calendar-day/g)||[]).length,30); // 29 days plus the details region.
+});
+test('latest body values independently skip missing fields and respect measurement time',()=>{
+  const records=[body('a','2024-01-01',{bodyFat:20,skeletalMuscle:25}),body('b','2024-01-02',{skeletalMuscle:26,measuredTime:'08:00'}),body('c','2024-01-02',{skeletalMuscle:27,measuredTime:'18:00'})];
+  assert.equal(bodySeries(records,'bodyFat').at(-1).value,20);assert.equal(bodySeries(records,'skeletalMuscle').at(-1).value,27);
+  assert.equal(bodySeries([records[1]],'bodyFat').length,0);
+});
+test('soft line retains endpoints, handles empty/single/repeated x and bounds control points',()=>{
+  assert.equal(softLine([]),'');assert.equal(softLine([{x:3,y:4}]),'M 3 4');
+  assert.equal(softLine([{x:3,y:4},{x:3,y:8}]),'M 3 4 L 3 8');
+  const path=softLine([{x:0,y:20},{x:30,y:5},{x:60,y:15}]);
+  assert.equal(path,'M 0 20 C 10 20, 20 5, 30 5 C 40 5, 50 15, 60 15');
+  for(let t=0;t<=1;t+=.05){const y=(1-t)**3*20+3*(1-t)**2*t*20+3*(1-t)*t*t*5+t**3*5;assert.ok(y>=5&&y<=20);}
+});
+test('body trend retains exact visible values with the softened connection',()=>{
+  const html=trendHtml([body('a','2024-01-01',{weight:60.25}),body('b','2024-01-02',{weight:60.75})]);
+  assert.ok(html.includes('>60.25</text>'));assert.ok(html.includes('>60.75</text>'));
+  assert.ok(html.includes('<path d="M '));assert.ok(!html.includes('<polyline'));
+});
