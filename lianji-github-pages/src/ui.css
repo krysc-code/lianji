@@ -128,6 +128,13 @@ html[data-layout="phone"] .body-trend-change{color:var(--ui-accent)}
 html[data-layout="phone"] .pr-badge{background:var(--ui-soft);color:var(--ui-accent)}
 html[data-layout="phone"] .pr-item>strong{color:var(--text)}
 
+/* Nested text and empty states inherit the same legible lavender palette. */
+html[data-layout="phone"] :is(.empty-state h3,.body-empty h3,.detail-set strong,.detail-note h3){color:var(--text)}
+html[data-layout="phone"] :is(.empty-state p,.body-empty p,.loading-rows,.detail-set>span,.detail-set small,.scan-art small){color:var(--muted)}
+html[data-layout="phone"] .scan-art span{color:var(--ui-accent)}
+html[data-layout="phone"] .scan-art{box-shadow:8px 8px 0 var(--ui-soft)}
+html[data-layout="phone"] .scan-art i{border-color:var(--line)}
+
 /* Seven chronological dates per row, still without padding or weekday labels. */
 .calendar-month-row{gap:18px;justify-content:center;padding:8px 0}
 .calendar-month-grid{grid-template-columns:repeat(7,minmax(0,1fr));max-width:165px;flex:0 1 165px}
