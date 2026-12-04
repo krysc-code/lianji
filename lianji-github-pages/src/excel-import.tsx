@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import {CloseButton,useDialog,useConfirmDialog} from './dialog';
 import type { FitnessRecord } from './lib/fitness';
 import { analyzeExcel, excelFields, parseExcel } from './excel-parser';
 import type { ExcelRow, ExcelTable } from './excel-parser';
@@ -11,21 +12,18 @@ export function ExcelImport({profileName, records, today, onSave, onClose}: Prop
   const [confirmed, setConfirmed] = useState(false), [selected, setSelected] = useState(0), [page, setPage] = useState(0);
   const rows = table?.rows;
   const analysis = useMemo(() => analyzeExcel(rows || [], records, fileName, today), [rows, records, fileName, today]);
-  useEffect(() => {
-    alive.current = true;
-    const previous = document.activeElement as HTMLElement, overflow = document.body.style.overflow;
-    dialog.current?.showModal(); document.body.style.overflow = 'hidden';
-    return () => { alive.current = false; document.body.style.overflow = overflow; previous?.focus(); };
-  }, []);
+  useDialog(dialog);
+  const {confirm,confirmation}=useConfirmDialog();
+  useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
   useEffect(() => { setConfirmed(false); setPage(0); }, [rows, records]);
-  const close = () => {
+  const close = async () => {
     if (saving) return;
-    if (table && !window.confirm('表格尚未保存，关闭后需要重新选择文件。确定关闭吗？')) return;
+    if (table && !await confirm('表格尚未保存，关闭后需要重新选择文件。')) return;
     onClose();
   };
   async function choose(file?: File) {
     if (!file || busy || saving) return;
-    if (table && !window.confirm('替换文件会清除当前未保存的修改，继续吗？')) return;
+    if (table && !await confirm('替换文件会清除当前未保存的修改。','替换表格','替换当前表格？')) return;
     setBusy(true); setError('');
     try {
       if (file.size > 10 * 1024 * 1024) throw new Error('表格文件不能超过 10 MB。');
@@ -55,8 +53,8 @@ export function ExcelImport({profileName, records, today, onSave, onClose}: Prop
   }
   const selectedRow = rows?.[selected];
   const pages = Math.ceil(analysis.inputs.length / 5);
-  return <dialog ref={dialog} className="import-modal excel-modal" aria-labelledby="excel-title" onCancel={e => {e.preventDefault(); close();}}>
-    <header className="import-header"><div><span className="import-eyebrow">表格录入</span><h2 id="excel-title">把每一组，记下来</h2><p>录入到：{profileName} · 每次训练默认 60 分钟</p></div><button className="icon-button" aria-label="关闭表格录入" disabled={saving} onClick={close}>✕</button></header>
+  return <><dialog ref={dialog} className="import-modal excel-modal" aria-labelledby="excel-title" onCancel={e => {e.preventDefault(); close();}}>
+    <header className="import-header"><div><h2 id="excel-title">导入训练表格</h2><p>当前用户：{profileName} · 每次训练默认 60 分钟</p></div><CloseButton onClose={close} disabled={saving}/></header>
     <div className="import-toolbar"><label className={`button primary file-button ${busy || saving ? 'disabled' : ''}`}>{busy ? '正在读取…' : table ? '更换表格' : '选择表格'}<input aria-label="上传 Excel 训练表格" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" disabled={busy || saving} onChange={e => {void choose(e.target.files?.[0]); e.target.value = '';}}/></label><span>XLSX / XLS / CSV · ≤10 MB<br/>文件在本机解析，核对后才会保存。</span></div>
     <div className="excel-content" aria-busy={busy || saving}>
       {!table ? <div className="excel-empty" onDragOver={e => e.preventDefault()} onDrop={e => {e.preventDefault(); void choose(e.dataTransfer.files[0]);}}><h3>上传逐组训练明细</h3><p>支持你提供的表格格式：</p><p className="excel-columns">日期 · 课程名称 · 动作名称 · 训练部位 · 总组数 · 组次 · 重量(kg) · 次数 · 握法/备注</p><p>同日同动作的不同组次合并，重复组次跳过；同一组数值不一致时提示核对。当前用户已保存的同日动作会跳过。</p></div> : <>
@@ -79,5 +77,5 @@ export function ExcelImport({profileName, records, today, onSave, onClose}: Prop
       {error && <p className="form-error" role="alert">{error}</p>}
     </div>
     <footer className="import-footer"><button className="button secondary" disabled={saving} onClick={close}>关闭</button><button className="button primary" disabled={!confirmed || busy || saving || !!analysis.errors.length || !analysis.inputs.length} onClick={() => void save()}>{saving ? '正在保存…' : `确认录入 ${analysis.inputs.length} 次训练`}</button></footer>
-  </dialog>;
+  </dialog>{confirmation}</>;
 }
