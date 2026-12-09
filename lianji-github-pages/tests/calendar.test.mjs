@@ -85,7 +85,7 @@ test('calendar exposes all four periods, precise selection, actual daily totals 
   for(const label of ['周','月','年','总'])assert.ok(new RegExp(`>${label}</button>`).test(html));
   assert.equal((html.match(/class="stats-bar(?: is-selected)?"/g)||[]).length,29);
   assert.ok(html.includes('2024年2月29日，120 分钟，2 次训练'));
-  assert.ok(html.includes('选择图表柱子'));assert.ok(html.includes('训练总时长'));assert.ok(html.includes('训练次数'));assert.ok(html.includes('总容量'));
+  assert.ok(!html.includes('type="range"'));assert.ok(!html.includes('滑块'));assert.ok(html.includes('训练总时长'));assert.ok(html.includes('训练次数'));assert.ok(html.includes('总容量'));
   assert.ok(!html.includes('热量'));assert.ok(!html.includes('calendar-day-grid'));
 });
 test('latest body values independently skip missing fields and respect measurement time',()=>{
