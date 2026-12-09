@@ -11,7 +11,7 @@ export const bodyMetrics = [
   { key: 'fatMass', label: '体脂肪', unit: 'kg', changeUnit: 'kg' },
   { key: 'bodyFat', label: '体脂率', unit: '%', changeUnit: '个百分点' },
 ] as const;
-type BodyMetric = typeof bodyMetrics[number];
+export type BodyMetric = typeof bodyMetrics[number];
 type BodyRecord = Extract<FitnessRecord, { kind: 'body' }>;
 export function metricValue(data: BodyData, key: BodyMetric['key']): number | null {
   const value = data[key];
@@ -43,13 +43,13 @@ export function BodyValues({ data }: { data: BodyData }) {
   )}</div>;
 }
 
-export function BodyTrend({ records, metric }: { records: FitnessRecord[]; metric: BodyMetric }) {
+export function BodyTrend({ records, metric, compact=false }: { records: FitnessRecord[]; metric: BodyMetric; compact?:boolean }) {
   const data = bodySeries(records, metric.key);
   const first = data[0], last = data.at(-1);
   const values = data.map(p => p.value);
   // Reserve space for every exact value, including measurements on the same day.
   const gap = Math.max(76, ...values.map(value => String(value).length * 8 + 24));
-  const height = 230, top = 34, bottom = 50;
+  const height = compact ? 190 : 230, top = 34, bottom = 50;
   const left = Math.max(46, gap / 2 + 8), right = Math.max(38, gap / 2 + 8);
   const width = Math.max(300, left + right + Math.max(0, data.length - 1) * gap);
   const padding = Math.max(.5, (Math.max(...values) - Math.min(...values)) * .15);
@@ -59,8 +59,8 @@ export function BodyTrend({ records, metric }: { records: FitnessRecord[]; metri
     x: data.length > 1 ? left + i * (width - left - right) / (data.length - 1) : (width + left - right) / 2,
     y: top + (max - p.value) / (max - min) * (height - top - bottom),
   }));
-  return <section className="panel body-trend" aria-label={`${metric.label}变化`}>
-    <div className="section-heading"><h3>{metric.label}变化</h3><span className="muted">{metric.unit}</span></div>
+  return <section className={`panel body-trend${compact?' is-compact':''}`} aria-label={`${metric.label}变化`}>
+    <div className="section-heading"><h3>{metric.label}变化</h3>{compact&&last?<span className="body-latest"><strong>{number(last.value,2)}</strong> {metric.unit}</span>:<span className="muted">{metric.unit}</span>}</div>
     {first && last ? <>
       <p className="body-trend-change">{bodyChange(data, metric)}</p>
       <div className="body-chart-scroll" tabIndex={0} role="group" aria-label={`${metric.label}曲线，可左右滚动查看每次测量数值`}><svg viewBox={`0 0 ${width} ${height}`} style={{minWidth: width, height}} role="img" aria-label={`${metric.label}趋势：${first.record.date} ${first.value} ${metric.unit} 至 ${last.record.date} ${last.value} ${metric.unit}，共 ${data.length} 次测量`}>
@@ -109,4 +109,9 @@ export function BodyDashboard({ records, range, today, onRange, onOpen, onAdd }:
       </> : <div className="empty-state"><h3>记录第一次身体测量</h3><p>填写体重、骨骼肌、体脂肪和体脂率，逐次查看变化。</p><button className="button primary" onClick={onAdd}>添加第一次测量</button></div>}
     </section>
   </>;
+}
+export function BodyOverview({records,range,onView,onAdd}:{records:FitnessRecord[];range:DateRange;onView:()=>void;onAdd:()=>void}) {
+  const selected=filterDateRange(records,range);
+  const metrics=[bodyMetrics[0],bodyMetrics[3],bodyMetrics[1]];
+  return <section className="overview-body-data" aria-label="总览身体数据"><div className="section-heading"><div><h2>身体数据</h2><p>{describeDateRange(range)}</p></div><button className="text-button" onClick={onView}>查看全部</button></div><div className="overview-body-charts">{metrics.map(metric=><BodyTrend key={metric.key} records={selected} metric={metric} compact/>)}</div><button className="button secondary full" onClick={onAdd}>记录身体数据</button></section>;
 }
