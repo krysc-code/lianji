@@ -89,23 +89,42 @@ export function partDistribution(records:FitnessRecord[]) {
     const sets=counts.get(p.id)||0;return sets?[{...p,sets,percent:total?sets/total*100:0}]:[];
   })};
 }
-export type BestPerformance={key:string;name:string;kind:'strength'|'cardio';parts:TrainingPart[];date:string;weight:number;reps:number;distance:number;duration:number};
+export function usesAssistanceWeight(exercise:Pick<Exercise,'name'|'note'>):boolean {
+  const name=normalize(exercise.name);
+  const pull=/引体(?:向上)?|pullup|chinup/.test(name);
+  const dip=/双杠.*(?:臂[屈曲]伸|[屈曲]臂撑|撑)|(?:parallelbar)?dips?/.test(name);
+  if(!pull&&!dip)return false;
+  // Explicit weight labels override the name; incidental coaching notes do not.
+  const mode=exercise.note?.match(/(?:重量类型|计重方式)\s*[:：]\s*(辅助|助力|负重|自重|assisted|weighted|bodyweight)/i)?.[1];
+  if(mode)return /辅助|助力|^assisted$/i.test(mode);
+  if(/负重|加重|无辅助|不辅助|非辅助|自重|weighted|unassisted|bodyweight/.test(name))return false;
+  if(/辅助|助力|反重力|assisted/.test(name))return true;
+  // This user's existing unqualified dip records contain machine assistance weights.
+  return dip;
+}
+export type BestPerformance={key:string;name:string;kind:'strength'|'cardio';parts:TrainingPart[];date:string;weight:number;reps:number;distance:number;duration:number;assisted:boolean};
 export function bestPerformances(records:FitnessRecord[]):BestPerformance[] {
   const best=new Map<string,BestPerformance>();
   for(const record of uniqueWorkouts(records)){
     if(record.kind==='cardio'){
       const key=`cardio:${normalize(record.data.title)}`,old=best.get(key),{distance,duration}=record.data;
       if(!old||distance>old.distance||(distance===old.distance&&(distance>0?duration<old.duration:duration>old.duration)))
-        best.set(key,{key,name:record.data.title,kind:'cardio',parts:['cardio'],date:record.date,weight:0,reps:0,distance,duration});
+        best.set(key,{key,name:record.data.title,kind:'cardio',parts:['cardio'],date:record.date,weight:0,reps:0,distance,duration,assisted:false});
     }else for(const exercise of record.data.exercises){
-      const key=`strength:${normalize(exercise.name)}`,parts=exerciseParts(exercise);
+      const assisted=usesAssistanceWeight(exercise);
+      const key=`${assisted?'assistance':'strength'}:${normalize(exercise.name)}`,parts=exerciseParts(exercise);
       for(const set of exercise.sets){
         const old=best.get(key);
-        if(!old||set.weight>old.weight||(set.weight===old.weight&&set.reps>old.reps))
-          best.set(key,{key,name:exercise.name,kind:'strength',parts:ordered([...(old?.parts||[]),...parts]),date:record.date,...set,distance:0,duration:record.data.duration??0});
+        if(!old||(assisted?set.weight<old.weight:set.weight>old.weight)||(set.weight===old.weight&&set.reps>old.reps))
+          best.set(key,{key,name:exercise.name,kind:'strength',parts:ordered([...(old?.parts||[]),...parts]),date:record.date,...set,distance:0,duration:record.data.duration??0,assisted});
         else old.parts=ordered([...old.parts,...parts]);
       }
     }
   }
-  return [...best.values()].sort((a,b)=>a.kind===b.kind?(a.kind==='strength'?b.weight-a.weight:b.distance-a.distance):a.kind==='strength'?-1:1);
+  return [...best.values()].sort((a,b)=>{
+    if(a.kind!==b.kind)return a.kind==='strength'?-1:1;
+    if(a.kind==='cardio')return b.distance-a.distance;
+    if(a.assisted!==b.assisted)return a.assisted?1:-1;
+    return a.assisted?a.weight-b.weight:b.weight-a.weight;
+  });
 }
