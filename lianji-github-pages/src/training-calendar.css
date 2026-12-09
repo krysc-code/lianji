@@ -26,8 +26,8 @@ html[data-layout="phone"] .training-stats{padding:0;overflow:hidden}
 .training-stats .stats-chart{position:relative;height:196px;min-width:0}
 .training-stats .stats-gridlines{position:absolute;inset:0 0 28px;pointer-events:none}
 .training-stats .stats-gridlines i{position:absolute;left:0;right:0;border-top:1px solid #eee9f2}
-.training-stats .stats-bars{display:grid;grid-template-columns:repeat(var(--bar-count),minmax(0,1fr));gap:1px;position:relative;height:168px}
-.training-stats .stats-bar{position:relative;display:flex;justify-content:center;align-items:flex-end;height:100%;width:100%;min-height:0;min-width:0;padding:0;border:0;border-radius:0;background:transparent;touch-action:manipulation}
+.training-stats .stats-bars{display:grid;grid-template-columns:repeat(var(--bar-count),minmax(0,1fr));gap:0;position:relative;height:168px}
+.training-stats .stats-bar{position:relative;display:flex;justify-content:center;align-items:flex-end;height:100%;width:100%;min-height:0;min-width:0;padding:0;border:0;border-radius:0;background:transparent;cursor:pointer;touch-action:manipulation}
 .training-stats .stats-bar.is-selected{background:#f5f0f9}
 .training-stats .stats-bar:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
 .training-stats .stats-bar-fill{display:block;background:#cdbbdd;border-radius:3px 3px 0 0;width:65%;max-width:11px;pointer-events:none;min-height:0}
@@ -41,9 +41,7 @@ html[data-layout="phone"] .training-stats{padding:0;overflow:hidden}
 .training-stats .stats-yaxis{display:flex;flex-direction:column;justify-content:space-between;height:168px;min-width:25px;max-width:38px;color:#8b7e95;font-size:.625rem;line-height:1;font-variant-numeric:tabular-nums;text-align:right}
 .training-stats .stats-yaxis>span:first-child{transform:translateY(-50%)}
 .training-stats .stats-yaxis>span:last-child{transform:translateY(50%)}
-.training-stats .stats-slider{margin:0 16px 10px}
-.training-stats .stats-slider input{display:block;width:100%;height:28px;margin:0;accent-color:var(--blue);cursor:pointer}
-.training-stats .stats-slider p{margin:0;text-align:center;color:var(--muted);font-size:.6875rem;line-height:1.7}
+.training-stats .stats-chart-hint{margin:0 16px 10px;text-align:center;color:var(--muted);font-size:.6875rem;line-height:1.7}
 .training-stats .stats-records{margin:0 16px 14px;border-top:1px solid var(--line);font-size:.75rem;color:var(--muted)}
 .training-stats .stats-records summary{min-height:38px;padding:10px 0 2px;cursor:pointer}
 .training-stats .stats-records summary>span{float:right;color:var(--blue)}
