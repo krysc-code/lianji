@@ -8,10 +8,10 @@ import {createRequire} from 'node:module';
 
 const dir=await mkdtemp(join(tmpdir(),'lianji-insights-'));let api;
 try {
-  await build({stdin:{contents:`export * from './src/lib/training-parts';export {trendSnapshot,renderTrendSvg} from './src/trend-export';export {validateDateRange} from './src/lib/date-range';import {BodyOverview} from './src/body-dashboard';import {createElement} from 'react';import {renderToStaticMarkup} from 'react-dom/server';export const overviewHtml=props=>renderToStaticMarkup(createElement(BodyOverview,props));`,resolveDir:new URL('..',import.meta.url).pathname,loader:'tsx'},bundle:true,platform:'node',format:'cjs',jsx:'automatic',outfile:join(dir,'check.cjs')});
+  await build({stdin:{contents:`export * from './src/lib/training-parts';export {trendSnapshot,renderTrendSvg} from './src/trend-export';export {validateDateRange} from './src/lib/date-range';import {BodyOverview} from './src/body-dashboard';import {ProgressDashboard} from './src/training-insights';import {createElement} from 'react';import {renderToStaticMarkup} from 'react-dom/server';export const overviewHtml=props=>renderToStaticMarkup(createElement(BodyOverview,props));export const progressHtml=props=>renderToStaticMarkup(createElement(ProgressDashboard,props));`,resolveDir:new URL('..',import.meta.url).pathname,loader:'tsx'},bundle:true,platform:'node',format:'cjs',jsx:'automatic',outfile:join(dir,'check.cjs')});
   api=createRequire(import.meta.url)(join(dir,'check.cjs'));
 }finally{await rm(dir,{recursive:true,force:true});}
-const {exerciseParts,recordParts,selectWorkouts,workoutSummary,partDistribution,bestPerformances,trendSnapshot,renderTrendSvg,overviewHtml,validateDateRange}=api;
+const {usesAssistanceWeight,progressHtml,exerciseParts,recordParts,selectWorkouts,workoutSummary,partDistribution,bestPerformances,trendSnapshot,renderTrendSvg,overviewHtml,validateDateRange}=api;
 const common={createdAt:'2026-12-01T00:00:00Z',updatedAt:'2026-12-01T00:00:00Z'};
 const ex=(name,sets=2,note)=>({name,note,sets:Array.from({length:sets},()=>({weight:20,reps:12}))});
 const workout=(id,date,exercises,duration=60)=>({...common,id,date,kind:'strength',data:{title:'训练',note:'',duration,exercises}});
@@ -79,4 +79,45 @@ test('date-range validation accepts open bounds and rejects reverse or future da
   assert.equal(validateDateRange({start:'',end:''},'2026-12-09'),'');
   assert.ok(validateDateRange({start:'2026-12-09',end:'2026-12-01'},'2026-12-09'));
   assert.ok(validateDateRange({start:'2026-12-10',end:''},'2026-12-09'));
+});
+test('assistance weight recognizes existing names without reversing weighted or unrelated actions',()=>{
+  for(const name of ['引体向上辅助','辅助引体向上','引体向上（助力）','双杠臂屈伸','辅助双杠臂屈伸','Assisted pull-up','Assisted dip'])
+    assert.equal(usesAssistanceWeight({name}),true,name);
+  for(const name of ['负重引体向上','负重双杠臂屈伸','双杠臂屈伸（自重）','Weighted dips','Unassisted pull-up','杠铃卧推','哑铃臂屈伸'])
+    assert.equal(usesAssistanceWeight({name}),false,name);
+  assert.equal(usesAssistanceWeight({name:'双杠臂屈伸',note:'重量类型：负重'}),false);
+  assert.equal(usesAssistanceWeight({name:'引体向上',note:'计重方式：辅助'}),true);
+  assert.equal(usesAssistanceWeight({name:'引体向上辅助',note:'下次尝试负重引体'}),true);
+});
+test('assisted bests choose the least assistance, then most reps, including zero assistance',()=>{
+  const records=[
+    workout('earlier','2026-12-01',[
+      {name:'引体向上辅助',sets:[{weight:40,reps:15},{weight:30,reps:8}]},
+      {name:'双杠臂屈伸',sets:[{weight:45,reps:15},{weight:25,reps:8}]},
+    ]),
+    workout('later','2026-12-02',[
+      {name:'引体向上辅助',sets:[{weight:30,reps:10},{weight:50,reps:20}]},
+      {name:'双杠臂屈伸',sets:[{weight:25,reps:12},{weight:40,reps:20}]},
+    ]),
+  ];
+  const best=bestPerformances(records),pull=best.find(p=>p.name==='引体向上辅助'),dip=best.find(p=>p.name==='双杠臂屈伸');
+  assert.deepEqual([pull.weight,pull.reps,pull.assisted],[30,10,true]);
+  assert.deepEqual([dip.weight,dip.reps,dip.assisted],[25,12,true]);
+  const zero=bestPerformances([...records,workout('zero','2026-12-03',[{name:'引体向上辅助',sets:[{weight:0,reps:2},{weight:0,reps:3}]}])]).find(p=>p.name==='引体向上辅助');
+  assert.equal(zero.weight,0);assert.equal(zero.reps,3);
+});
+test('assistance and external load stay separate and are labeled consistently in the page and PNG',()=>{
+  const records=[workout('mixed-load','2026-12-01',[
+    {name:'双杠臂屈伸',sets:[{weight:40,reps:12},{weight:20,reps:10}]},
+    {name:'双杠臂屈伸',note:'重量类型：负重',sets:[{weight:5,reps:12},{weight:10,reps:8}]},
+    {name:'负重引体向上',sets:[{weight:5,reps:12},{weight:15,reps:6}]},
+  ])];
+  const best=bestPerformances(records),dips=best.filter(p=>p.name==='双杠臂屈伸');
+  assert.equal(dips.length,2);assert.equal(new Set(dips.map(p=>p.key)).size,2);
+  assert.equal(dips.find(p=>p.assisted).weight,20);assert.equal(dips.find(p=>!p.assisted).weight,10);
+  assert.equal(best.find(p=>p.name==='负重引体向上').weight,15);
+  const report=renderTrendSvg(trendSnapshot(records,{start:'',end:''},[],'示例','2026-12-09'));
+  assert.ok(report.svg.includes('辅助 20 kg × 10'));assert.ok(report.svg.includes('最小辅助重量'));assert.ok(report.svg.includes('10 kg × 8'));
+  const html=progressHtml({records,today:'2026-12-09',range:{start:'',end:''},onRange:()=>{},onRecord:()=>{},profileName:'示例'});
+  assert.ok(html.includes('<small>辅助 </small>20'));assert.ok(html.includes('辅助动作看最小辅助重量'));
 });
