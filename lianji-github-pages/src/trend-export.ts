@@ -11,7 +11,7 @@ export function trendSnapshot(records:FitnessRecord[],range:DateRange,parts:Trai
   const filtered=filterDateRange(records,range);
   return {profileName,today,rangeLabel:describeDateRange(range),partLabel:parts.length?parts.map(partLabel).join('、'):'全部',
     summary:workoutSummary(filtered),distribution:partDistribution(filtered),
-    measurements:bodySeries(filtered,'weight').map(p=>({date:p.record.date,time:p.record.data.measuredTime||'',value:p.value})),
+    measurements:bodySeries(filtered,'skeletalMuscle').map(p=>({date:p.record.date,time:p.record.data.measuredTime||'',value:p.value})),
     best:bestPerformances(records).filter(item=>!parts.length||item.parts.some(p=>parts.includes(p)))};
 }
 type Snapshot=ReturnType<typeof trendSnapshot>;
@@ -45,9 +45,9 @@ export function renderTrendSvg(data:Snapshot) {
   const series=data.measurements;
   const chunks=Array.from({length:Math.max(1,Math.ceil(series.length/7))},(_,i)=>series.slice(i*7,(i+1)*7));
   chunks.forEach((chunk,index)=>{
-    const h=chunk.length?322:166;card(y,h);text(`体重变化${chunks.length>1?` · ${index+1}/${chunks.length}`:''}`,pad+24,y+38,26,'#352c41',600);
+    const h=chunk.length?322:166;card(y,h);text(`骨骼肌变化${chunks.length>1?` · ${index+1}/${chunks.length}`:''}`,pad+24,y+38,26,'#352c41',600);
     text(`${series.length} 次测量 · ${data.rangeLabel}`,pad+24,y+67,18,'#776b82');
-    if(!chunk.length){text('这段时间还没有体重记录',pad+24,y+118,22,'#776b82');y+=h+22;return;}
+    if(!chunk.length){text('这段时间还没有骨骼肌记录',pad+24,y+118,22,'#776b82');y+=h+22;return;}
     const values=series.map(p=>p.value),margin=Math.max(.5,(Math.max(...values)-Math.min(...values))*.15),min=Math.max(0,Math.min(...values)-margin),max=Math.max(...values)+margin;
     const left=pad+104,right=width-pad-40,top=y+114,bottom=y+246;
     for(const f of [0,.5,1]){const at=top+f*(bottom-top);out.push(`<line x1="${left}" y1="${at}" x2="${right}" y2="${at}" stroke="#eee7f3" stroke-dasharray="4 5"/>`);text(number(max-f*(max-min),1),left-44,at+6,16,'#82768d',400,'end');}

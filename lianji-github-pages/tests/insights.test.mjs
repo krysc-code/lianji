@@ -59,14 +59,14 @@ test('best performance ranks weight then reps and cardio distance then time with
   assert.equal(best[1].distance,5);assert.equal(best[1].duration,35);assert.equal(best[1].date,'2026-12-02');
   assert.equal(bestPerformances([cardio('a','2026-12-01',0,30),cardio('b','2026-12-02',0,45)])[0].duration,45);
 });
-test('report respects date and best filters, includes every measurement, and escapes untrusted names',()=>{
-  const records=[mixed,cardio('old','2026-11-01',10,60),...Array.from({length:15},(_,i)=>body('b'+i,`2026-12-${String(i+1).padStart(2,'0')}`,{weight:55+i*.1}))];
+test('report uses only skeletal-muscle measurements, respects filters, and escapes untrusted names',()=>{
+  const records=[mixed,cardio('old','2026-11-01',10,60),...Array.from({length:15},(_,i)=>body('b'+i,`2026-12-${String(i+1).padStart(2,'0')}`,{weight:55+i*.1,skeletalMuscle:21+i*.1})),body('weight-only','2026-12-16',{weight:80})];
   const range={start:'2026-12-01',end:'2026-12-31'},snapshot=trendSnapshot(records,range,['cardio'],'<小岑 & "我">','2026-12-09');
-  assert.equal(snapshot.summary.count,1);assert.equal(snapshot.best.length,1);assert.equal(snapshot.best[0].distance,10);assert.equal(snapshot.measurements.length,15);
+  assert.equal(snapshot.summary.count,1);assert.equal(snapshot.best.length,1);assert.equal(snapshot.best[0].distance,10);assert.equal(snapshot.measurements.length,15);assert.equal(snapshot.measurements[0].value,21);
   const result=renderTrendSvg(snapshot);assert.equal(result.width,750);assert.ok(result.height>1000);
   assert.ok(result.svg.includes('&lt;小岑 &amp; &quot;我&quot;&gt;'));assert.ok(!result.svg.includes('<小岑'));
-  assert.ok(result.svg.includes('体重变化 · 3/3'));assert.ok(result.svg.includes('12/15'));assert.ok(result.svg.includes('56.4'));
-  assert.ok(!/NaN|Infinity/.test(result.svg));
+  assert.ok(result.svg.includes('骨骼肌变化 · 3/3'));assert.ok(result.svg.includes('12/15'));assert.ok(result.svg.includes('22.4'));
+  assert.ok(!result.svg.includes('体重'));assert.ok(!result.svg.includes('12/16'));assert.ok(!/NaN|Infinity/.test(result.svg));
   const empty=renderTrendSvg(trendSnapshot([],{start:'',end:''},[],'我','2026-12-09'));assert.ok(empty.svg.includes('尚无力量训练'));assert.ok(!/NaN|Infinity/.test(empty.svg));
 });
 test('overview renders independent weight, body-fat and muscle series without treating missing data as zero',()=>{
