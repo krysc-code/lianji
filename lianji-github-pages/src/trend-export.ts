@@ -60,14 +60,14 @@ export function renderTrendSvg(data:Snapshot) {
   const heights=data.best.map(item=>Math.max(86,54+wrap(item.name,19).length*27)),bestHeight=152+heights.reduce((a,b)=>a+b,0)+(data.best.length?0:50);
   card(y,bestHeight);text('动作最佳表现',pad+24,y+38,26,'#352c41',600);
   text(`全部历史 · 筛选：${data.partLabel}`,pad+24,y+68,18,'#776b82');
-  text('力量：最大单组重量；同重取最多次数',pad+24,y+98,17,'#776b82');
+  text('力量：最大负重 / 最小辅助重量；同重取最多次数',pad+24,y+98,17,'#776b82');
   text('有氧：最远距离；同距取更短用时；无里程取最长时长',pad+24,y+124,17,'#776b82');
   let rowY=y+150;
   if(!data.best.length)text('这个分类还没有记录',pad+24,rowY+22,22,'#776b82');
   data.best.forEach((item,index)=>{
     const lines=wrap(item.name,19);lines.forEach((line,i)=>text(line,pad+24,rowY+23+i*27,23));
     text(`${item.parts.map(partLabel).join('/')} · ${item.date}`,pad+24,rowY+27*lines.length+21,17,'#776b82');
-    const value=item.kind==='strength'?`${number(item.weight,2)} kg × ${item.reps}`:item.distance?`${number(item.distance,2)} km`:`${number(item.duration,2)} 分钟`;
+    const value=item.kind==='strength'?`${item.assisted?'辅助 ':''}${number(item.weight,2)} kg × ${item.reps}`:item.distance?`${number(item.distance,2)} km`:`${number(item.duration,2)} 分钟`;
     text(value,width-pad-24,rowY+25,23,'#76549c',600,'end');
     if(item.kind==='cardio'&&item.distance)text(`${number(item.duration,2)} 分钟`,width-pad-24,rowY+53,17,'#776b82',400,'end');
     rowY+=heights[index];if(index<data.best.length-1)out.push(`<line x1="${pad+24}" y1="${rowY-8}" x2="${width-pad-24}" y2="${rowY-8}" stroke="#eee7f3"/>`);
