@@ -49,8 +49,8 @@ export function renderTrendSvg(data:Snapshot) {
     text(`${series.length} 次测量 · ${data.rangeLabel}`,pad+24,y+67,18,'#776b82');
     if(!chunk.length){text('这段时间还没有体重记录',pad+24,y+118,22,'#776b82');y+=h+22;return;}
     const values=series.map(p=>p.value),margin=Math.max(.5,(Math.max(...values)-Math.min(...values))*.15),min=Math.max(0,Math.min(...values)-margin),max=Math.max(...values)+margin;
-    const left=pad+63,right=width-pad-40,top=y+114,bottom=y+246;
-    for(const f of [0,.5,1]){const at=top+f*(bottom-top);out.push(`<line x1="${left}" y1="${at}" x2="${right}" y2="${at}" stroke="#eee7f3" stroke-dasharray="4 5"/>`);text(number(max-f*(max-min),1),left-9,at+6,16,'#82768d',400,'end');}
+    const left=pad+104,right=width-pad-40,top=y+114,bottom=y+246;
+    for(const f of [0,.5,1]){const at=top+f*(bottom-top);out.push(`<line x1="${left}" y1="${at}" x2="${right}" y2="${at}" stroke="#eee7f3" stroke-dasharray="4 5"/>`);text(number(max-f*(max-min),1),left-44,at+6,16,'#82768d',400,'end');}
     const points=chunk.map((p,i)=>({...p,x:chunk.length>1?left+i*(right-left)/(chunk.length-1):(left+right)/2,y:top+(max-p.value)/(max-min)*(bottom-top)}));
     if(points.length>1)out.push(`<path d="${softLine(points)}" stroke="#aa8ec5" stroke-width="3" fill="none"/>`);
     for(const p of points){out.push(`<circle cx="${p.x}" cy="${p.y}" r="5" fill="#76549c" stroke="#fff" stroke-width="2"/>`);text(number(p.value,2),p.x,p.y-15,20,'#76549c',600,'middle');text(p.date.slice(5).replace('-','/'),p.x,y+280,17,'#82768d',400,'middle');if(p.time)text(p.time,p.x,y+303,15,'#82768d',400,'middle');}

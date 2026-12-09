@@ -50,7 +50,8 @@ export function BodyTrend({ records, metric, compact=false }: { records: Fitness
   // Reserve space for every exact value, including measurements on the same day.
   const gap = Math.max(76, ...values.map(value => String(value).length * 8 + 24));
   const height = compact ? 190 : 230, top = 34, bottom = 50;
-  const left = Math.max(46, gap / 2 + 8), right = Math.max(38, gap / 2 + 8);
+  const axisWidth = Math.max(40, ...values.map(value => number(value, 1).length * 7 + 8));
+  const left = axisWidth + gap / 2 + 8, right = Math.max(38, gap / 2 + 8);
   const width = Math.max(300, left + right + Math.max(0, data.length - 1) * gap);
   const padding = Math.max(.5, (Math.max(...values) - Math.min(...values)) * .15);
   const min = data.length ? Math.max(0, Math.min(...values) - padding) : 0;
@@ -66,7 +67,7 @@ export function BodyTrend({ records, metric, compact=false }: { records: Fitness
       <div className="body-chart-scroll" tabIndex={0} role="group" aria-label={`${metric.label}曲线，可左右滚动查看每次测量数值`}><svg viewBox={`0 0 ${width} ${height}`} style={{minWidth: width, height}} role="img" aria-label={`${metric.label}趋势：${first.record.date} ${first.value} ${metric.unit} 至 ${last.record.date} ${last.value} ${metric.unit}，共 ${data.length} 次测量`}>
         {[0, .5, 1].map(f => <g key={f}>
           <line x1={left} y1={top + f * (height - top - bottom)} x2={width - right} y2={top + f * (height - top - bottom)} stroke="#eee7f3" strokeDasharray="4 5" />
-          <text x={left - 9} y={top + f * (height - top - bottom) + 4} textAnchor="end" fill="#82768d" fontSize="13">{number(max - f * (max - min), 1)}</text>
+          <text x={axisWidth} y={top + f * (height - top - bottom) + 4} textAnchor="end" fill="#82768d" fontSize="13">{number(max - f * (max - min), 1)}</text>
         </g>)}
         {points.length > 1 && <path d={softLine(points)} stroke="#aa8ec5" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" fill="none" />}
         {points.map(p => <g key={p.record.id}>
