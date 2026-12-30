@@ -54,7 +54,7 @@ function silhouette(c:Context,x:number,y:number,back:boolean,color:(group:string
 }
 
 // Layout runs twice, once for exact text height and once for the downloadable canvas.
-function layout(c:Context,report:Report,options:Options,athlete:HTMLImageElement|null,paint:boolean) {
+function layout(c:Context,report:Report,options:Options,paint:boolean) {
   const annual=report.type==='year', alt:string[]=[];
   let y=0;
   const measure=(str:string,size:number,weight=400)=>{c.font=font(size,weight);return c.measureText(str).width};
@@ -176,12 +176,15 @@ function layout(c:Context,report:Report,options:Options,athlete:HTMLImageElement
       const light=c.createRadialGradient(579,166,5,579,166,245);
       light.addColorStop(0,'#dbc6ff44');light.addColorStop(1,'#dbc6ff00');
       box(edge,16,W-2*edge,352,light);
-      for(const [x,top,r] of [[451,118,8],[674,62,5],[688,230,10],[491,71,4]]) {
+      for(const [x,top,r] of [[660,104,9],[683,91,4],[620,285,5]]) {
         path(c,'M'+x+' '+(top-r)+' q0 '+r+' '+r+' '+r+' q-'+r+' 0 -'+r+' '+r+' q0 -'+r+' -'+r+' -'+r+' q'+r+' 0 '+r+' -'+r,'#ffe8bbbf');
       }
-      if(athlete) c.drawImage(athlete,426,28,306,344);
       c.restore();
     }
+    const quote=['每一次坚持，','都让你更有力量。'];
+    alt.push(quote.join(''));
+    text('“',450,91,78,gold,700);
+    quote.forEach((line,i)=>text(line,454,153+i*49,32,ink,600,'left',right-454));
     text('练记    /    身体档案',left+3,47,18,'#d6c2eb',600);
     text(fmt(report.count),left,72,112,mint,700,'left',242);
     text('次体测',left+Math.min(242,measure(fmt(report.count),112,700))+10,135,30,mint,600,'left',112);
@@ -437,17 +440,17 @@ function layout(c:Context,report:Report,options:Options,athlete:HTMLImageElement
   text('生成于 '+report.now,right,y+6,20,muted,400,'right');
   return {height:y+65,alt:alt.join('。').replace(/。+/g,'。')};
 }
-export function renderPoster(report:Report,settings:ReportSettings,athlete:HTMLImageElement|null) {
+export function renderPoster(report:Report,settings:ReportSettings) {
   const canvas=document.createElement('canvas'), options={...settings,heights:{}};
   const ctx=canvas.getContext('2d');
   if (!ctx) throw new Error('无法绘制图片，请使用 Safari 或 Chrome 重试。');
-  const {height,alt}=layout(ctx,report,options,athlete,false);
+  const {height,alt}=layout(ctx,report,options,false);
   // Stay within the 16 MP limit of smaller mobile browsers.
   const scale=Math.min(2,15400/height,Math.sqrt(15000000/(W*height)));
   if (scale<.65) throw new Error('图片内容过多，请缩小体测范围或精简寄语后重试。');
   canvas.width=Math.floor(W*scale);canvas.height=Math.floor(height*scale);
   ctx.scale(canvas.width/W,canvas.height/height);
   ctx.fillStyle='#0d0d11';ctx.fillRect(0,0,W,height);
-  layout(ctx,report,options,athlete,true);
+  layout(ctx,report,options,true);
   return {canvas,alt};
 }
