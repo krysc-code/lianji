@@ -6,17 +6,6 @@ import {describeDateRange} from './lib/date-range';
 import {annualReport,availableYears,bodyReport,BODY_ROWS_PER_IMAGE,measurements,type Report} from './report-data';
 import {renderPoster,type ReportSettings} from './report-poster';
 
-declare const __BODY_ART__:string;
-let artwork:Promise<HTMLImageElement|null>|undefined;
-function bodyArtwork() {
-  if (!artwork) {
-    const img=new Image();
-    img.src=__BODY_ART__;
-    artwork=img.decode().then(()=>img).catch(()=>null);
-  }
-  return artwork;
-}
-
 type Input={report:Report; settings:ReportSettings};
 type Result={input:Input; url:string; alt:string; error?:string};
 
@@ -29,9 +18,9 @@ function usePreview(input:Input, empty:boolean) {
     async function draw() {
       const {report,settings}=input;
       try {
-        const [img]=await Promise.all([report.type==='body'?bodyArtwork():null,document.fonts?.ready]);
+        await document.fonts?.ready;
         if(cancelled)return;
-        const {canvas,alt}=renderPoster(report,settings,img);
+        const {canvas,alt}=renderPoster(report,settings);
         const blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,'image/png'));
         // Free the large backing buffer on mobile instead of waiting for garbage collection.
         canvas.width=canvas.height=1;
