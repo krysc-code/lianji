@@ -1,0 +1,42 @@
+/* The report button sits next to the page title so it never moves the data cards. */
+html[data-layout="phone"] .page-heading .report-trigger {
+  display:inline-flex;flex:none;align-self:center;min-height:38px;gap:6px;
+  padding:8px 12px;border-radius:10px;white-space:nowrap;font-size:.8125rem;
+}
+html[data-layout="phone"] .page-heading .report-year {
+  background:#493361;color:#fff;border:1px solid #493361;
+}
+.report-year svg{color:#ffdc92}
+html[data-layout="phone"] .report-dialog[open] {
+  display:flex;flex-direction:column;overflow:hidden;
+  height:min(94dvh,calc(var(--phone-visible-height,100dvh) - max(12px,env(safe-area-inset-top))));
+}
+html[data-layout="phone"] .report-dialog>.modal-heading {
+  flex:none;padding-block:12px;
+}
+.report-scroll{overflow:auto;overscroll-behavior:contain;min-height:0;flex:1;scroll-padding-block:12px}
+.report-controls{padding:14px 16px 0;background:white;border-bottom:1px solid var(--line)}
+.report-fields{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:12px;padding-bottom:14px}
+.report-controls label{display:block;min-width:0;color:var(--muted);font-size:.8125rem;line-height:1.5}
+.report-range{margin:-4px 0 12px;color:var(--muted);font-size:.75rem}
+.report-more{border-top:1px solid var(--line);color:var(--blue);font-size:.8125rem}
+.report-more summary{line-height:1.5;cursor:pointer;padding:12px 0;font-weight:550}
+.report-pages,.report-more label{margin-bottom:12px}
+.report-more textarea{display:block}
+.report-stats{padding:12px 0 10px;text-align:center;font-size:.8125rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.report-preview{padding:0 12px 14px}
+.report-preview img{display:block;width:100%;height:auto;border-radius:14px;-webkit-touch-callout:default}
+.report-pending,.report-placeholder{text-align:center;margin:auto;padding:40px 20px;font-size:.875rem;color:var(--muted);line-height:1.7}
+.report-placeholder h3{color:var(--text);font-size:1rem;margin:0 0 6px}
+.report-placeholder .button{margin-top:18px}
+html[data-layout="phone"] .report-actions{flex:none;gap:14px}
+.report-actions>span{font-size:.75rem;color:var(--muted)}
+.report-actions a{text-decoration:none;display:flex;justify-content:center;align-items:center}
+.report-links{display:flex;gap:10px;margin:14px 0}
+.report-links>.button{flex:1;min-width:0}
+@media(max-width:355px){
+  html[data-layout="phone"] .page-heading .report-trigger{font-size:.75rem;padding:7px 9px}
+  .report-actions>span{display:none}
+  .report-fields{gap:8px}
+}
+@media(max-height:460px){.report-dialog .report-actions>span{display:none}}
