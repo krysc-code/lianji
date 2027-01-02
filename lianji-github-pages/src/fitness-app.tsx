@@ -192,7 +192,7 @@ export default function FitnessApp({profile,profiles,onSelectProfile,onManagePro
           {(page==='overview'||page==='progress')&&<button type="button" className="button report-trigger report-year" disabled={!today||loading} onClick={()=>openReport('year')}>
             <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.6 2.4C10.9 10 11.6 11 18.7 12.4C11.6 13.8 10.9 14.8 9.6 22.4C8.3 14.8 7.6 13.8.5 12.4C7.6 11 8.3 10 9.6 2.4ZM19 0L20.1 3.9 24 5 20.1 6.1 19 10 17.9 6.1 14 5 17.9 3.9Z"/></svg>年度总结
           </button>}
-          {page==='body'&&<button type="button" className="button secondary report-trigger" aria-label="下载身体数据图片" disabled={!today||loading} onClick={()=>openReport('body')}><Icon name="download" size={16}/>下载图片</button>}
+          {page==='body'&&<button type="button" className="button secondary report-trigger" aria-label="保存身体数据图片" disabled={!today||loading} onClick={()=>openReport('body')}><Icon name="download" size={16}/>保存图片</button>}
           <div className="heading-actions"><button className="button secondary" onClick={() => setExcelOpen(true)} disabled={loading}><Icon name="grid" size={17}/>Excel 导入</button><button className="button secondary" onClick={() => setScreenshotOpen(true)} disabled={loading}>截图导入</button><button className="button primary" onClick={() => openEditor(page === 'body' ? 'body' : 'strength')} disabled={loading && !demo}><Icon name="plus"/>{page === 'body' ? '记录身体数据' : '记录训练'}</button></div></div>
         {page === 'overview' && <div className="overview-content">
           <div className="section-heading metrics-heading range-heading"><h2>训练概况</h2><DateRangeControl value={range} onChange={changeRange} today={today}/></div>

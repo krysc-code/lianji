@@ -1,5 +1,6 @@
 import {useEffect,useMemo,useState} from 'react';
 import {Modal} from './dialog';
+import {ImageSaveActions,type PngImage} from './image-save';
 import type {FitnessRecord} from './lib/fitness';
 import type {DateRange} from './lib/date-range';
 import {describeDateRange} from './lib/date-range';
@@ -7,7 +8,7 @@ import {annualReport,availableYears,bodyReport,BODY_ROWS_PER_IMAGE,measurements,
 import {renderPoster,type ReportSettings} from './report-poster';
 
 type Input={report:Report; settings:ReportSettings};
-type Result={input:Input; url:string; alt:string; error?:string};
+type Result={input:Input; image:PngImage|null; alt:string; error?:string};
 
 function usePreview(input:Input, empty:boolean) {
   const [result,setResult]=useState<Result|null>(null);
@@ -27,15 +28,15 @@ function usePreview(input:Input, empty:boolean) {
         if(cancelled)return;
         if(!blob)throw new Error('图片生成失败，请重新生成或缩小报告范围。');
         url=URL.createObjectURL(blob);
-        setResult({input,url,alt});
+        setResult({input,image:{url,blob},alt});
       }catch(err){
-        if(!cancelled)setResult({input,url:'',alt:'',error:err instanceof Error?err.message:'生成图片失败，请重试。'});
+        if(!cancelled)setResult({input,image:null,alt:'',error:err instanceof Error?err.message:'生成图片失败，请重试。'});
       }
     }
     const timer=window.setTimeout(draw,160);
     return ()=>{cancelled=true;window.clearTimeout(timer);if(url)URL.revokeObjectURL(url);};
   },[input,empty,attempt]);
-  return {image:!empty && result?.input===input?result:null,
+  return {preview:!empty && result?.input===input?result:null,
     regenerate:()=>{setResult(null);retry(n=>n+1);}};
 }
 
@@ -57,7 +58,8 @@ export function ReportDialog({kind,records,profileName,today,range,demo,onClose,
     bodyReport(records,scope,range,today,demo,detailPage),[annual,records,scope,today,range,oldYear,demo,detailPage]);
   const empty=report.type==='year'?!report.count && !report.measureCount:!report.count;
   const input=useMemo(()=>({report,settings:{name,message,coach}}),[report,name,message,coach]);
-  const {image,regenerate}=usePreview(input,empty);
+  const {preview,regenerate}=usePreview(input,empty);
+  const alt=(name.trim()||'我')+'的'+title+'长图';
   const period=report.type==='year'?report.year:report.first===report.last?report.first:
     report.first.slice(0,10)+'至'+report.last.slice(0,10);
   const multi=report.type==='body' && report.pageCount>1;
@@ -91,8 +93,8 @@ export function ReportDialog({kind,records,profileName,today,range,demo,onClose,
         </div>
         {!annual&&scope==='page'&&<p className="report-range">{describeDateRange(range)}</p>}
         {selected&&<p className="report-range">第 {selectedIndex+1} 次体测 · {selected.data.measuredTime&&selected.data.measuredTime+' · '}{selected.data.weight} kg</p>}
-        {multi&&<label className="report-pages">共 {report.pageCount} 张图片，请逐张下载
-          <select aria-label="选择下载图片" value={report.page} onChange={e=>setDetailPage(Number(e.target.value))}>
+        {multi&&<label className="report-pages">共 {report.pageCount} 张图片，请逐张保存
+          <select aria-label="选择要保存的图片" value={report.page} onChange={e=>setDetailPage(Number(e.target.value))}>
             {Array.from({length:report.pageCount},(_,i)=><option key={i} value={i}>
               第 {i+1} 张 · {i===0?'趋势与':''}第 {i*BODY_ROWS_PER_IMAGE+1}–{Math.min((i+1)*BODY_ROWS_PER_IMAGE,report.count)} 次体测
             </option>)}
@@ -114,19 +116,15 @@ export function ReportDialog({kind,records,profileName,today,range,demo,onClose,
         <p>{hasData?'选择其他'+(annual?'年份':'范围')+'即可生成图片。':annual?'记录训练或体测后，就可以回顾这一年。':'添加一次体测，就可以生成身体数据图片。'}</p>
         {hasData?<button className="button secondary" onClick={()=>setScope(annual?years[0]:'all')}>{annual?'查看 '+years[0]+' 年':'查看全部体测'}</button>:
           <button className="button primary" onClick={onAdd}>{annual?'记录训练':'记录身体数据'}</button>}
-      </div>:image?.error?<div className="report-placeholder" role="alert">
-        <p>{image.error}</p><button className="button secondary" onClick={regenerate}>重新生成</button>
-      </div>:<div className="report-preview" aria-busy={!image}>
+      </div>:preview?.error?<div className="report-placeholder" role="alert">
+        <p>{preview.error}</p><button className="button secondary" onClick={regenerate}>重新生成</button>
+      </div>:<div className="report-preview" aria-busy={!preview}>
         <p className="report-stats" role="status">{demo?'示例数据 · ':''}{stats}</p>
-        {image?<img src={image.url} alt={(name.trim()||'我')+'的'+title+'长图'} aria-describedby="report-description"/>:
+        {preview?.image?<img src={preview.image.url} alt={alt} aria-describedby="report-description"/>:
           <div className="report-pending" role="status">正在生成预览…</div>}
-        <span className="sr-only" id="report-description">{image?.alt}</span>
+        <span className="sr-only" id="report-description">{preview?.alt}</span>
       </div>}
     </div>
-    {!empty&&<div className="modal-footer report-actions">
-      <span>也可长按图片保存</span>
-      {image?.url?<a className="button primary" href={image.url} download={filename}>下载{title}图片</a>:
-        <button type="button" className="button primary" disabled>下载{title}图片</button>}
-    </div>}
+    {!empty&&<ImageSaveActions image={preview?.image??null} filename={filename} alt={alt} downloadLabel={'下载'+title+'图片'}/>}
   </Modal>;
 }
